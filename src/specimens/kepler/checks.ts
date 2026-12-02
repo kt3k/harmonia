@@ -1,4 +1,4 @@
-import { fail, pass } from "../../core/check.js";
+import { fail, pass } from "../../core/outcome.js";
 import { formatFixed, formatSci } from "../../core/numbers.js";
 import type { CheckDef } from "../types.js";
 import type { KeplerParams, KeplerState } from "./simulate.js";

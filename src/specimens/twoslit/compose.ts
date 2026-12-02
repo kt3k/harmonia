@@ -1,5 +1,4 @@
 import { gilt, ink, mist, oxide, paper, prussian } from "../../core/palette.js";
-import { mixHex } from "../../core/palette.js";
 import type { PlateFigure, SceneItem } from "../../core/scene.js";
 import type { Stage } from "../types.js";
 import { twoSlitLaw, type TwoSlitParams, type TwoSlitState } from "./simulate.js";
@@ -24,7 +23,7 @@ export function composeTwoSlit(
     fill.push([s, intensity]);
   }
   fill.push([sMax, 0]);
-  items.push({ op: "polygon", points: fill, fill: "#d5e0e6", opacity: 0.9 });
+  items.push({ op: "polygon", points: fill, fill: paper });
   const envLine: Array<[number, number]> = state.s.map((s) => [s, envelopeHeight(s, params)]);
   items.push({ op: "polyline", points: envLine, stroke: gilt, width: 1.3, dash: [5, 4], opacity: 0.95 });
   items.push({ op: "polyline", points: curve, stroke: prussian, width: 1.8 });
@@ -37,14 +36,15 @@ export function composeTwoSlit(
     if (y < 0.04) continue;
     items.push({ op: "circle", x: s, y, r: 0.018, fill: oxide });
   }
-  const strip = state.s.filter((_, index) => index % 2 === 0).map((s, index) => {
-    const intensity = state.intensity[index * 2] ?? 0;
-    return {
+  const strip = state.s.filter((_, index) => index % 3 === 0).flatMap((s, index) => {
+    const intensity = state.intensity[index * 3] ?? 0;
+    if (intensity < 0.04) return [];
+    return [{
       x: s,
       y: 1.28,
-      r: 0.02,
-      fill: mixHex(paper, ink, Math.max(0, Math.min(1, intensity)) ** 0.65),
-    };
+      r: 0.012 + 0.02 * Math.sqrt(intensity),
+      fill: intensity > 0.55 ? ink : prussian,
+    }];
   });
   items.push({ op: "dots", points: strip });
   const marker = -sMax + Math.min(1, Math.max(0, time)) * 2 * sMax;

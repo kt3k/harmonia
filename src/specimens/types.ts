@@ -2,6 +2,14 @@ import type { PlateFigure } from "../core/scene.js";
 
 export type CheckKind = "conservation" | "symmetry" | "accuracy" | "divergence" | "identity";
 
+/** An intentional exception to one quality warning. The rationale is required. */
+export type QualityWaiver = {
+  id: string;
+  /** When set, only the warning with this scope is waived. */
+  scope?: string;
+  rationale: string;
+};
+
 export type ParamSpec = {
   id: string;
   label: string;
@@ -112,6 +120,8 @@ export type Specimen<P extends Record<string, number>, S> = {
   metrics: (state: S, params: P) => MetricReading[];
   checks: Array<CheckDef<P, S>>;
   timebase: (params: P, stage: Stage) => Timebase | null;
+  /** Quality warnings kept on purpose. Each entry needs a rationale. */
+  qualityWaivers?: QualityWaiver[];
 };
 
 export type AnySpecimen = Specimen<Record<string, number>, unknown>;

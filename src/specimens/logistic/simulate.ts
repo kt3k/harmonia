@@ -94,7 +94,7 @@ export function simulateLogistic(params: LogisticParams, _seed: number): Logisti
       }
     }
     if (!finite) continue;
-    for (let i = 0; i < 16; i++) {
+    for (let i = 0; i < 10; i++) {
       y = logisticMap(rr, y);
       if (!Number.isFinite(y) || y < -0.05 || y > 1.05) break;
       diagramR.push(rr);

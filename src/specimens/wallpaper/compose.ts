@@ -1,4 +1,4 @@
-import { gilt, ink, mist, oxide, prussian, verdant } from "../../core/palette.js";
+import { gilt, mist, oxide, prussian, verdant } from "../../core/palette.js";
 import { boundsFromPoints, type PlateFigure, type SceneItem } from "../../core/scene.js";
 import type { Stage } from "../types.js";
 import type { WallpaperParams, WallpaperState } from "./simulate.js";
@@ -59,9 +59,8 @@ export function composeWallpaper(
       op: "polygon",
       points: triangle.corners,
       fill: COLORS[triangle.element % COLORS.length] ?? prussian,
-      stroke: ink,
-      width: 0.6,
-      opacity: 0.88,
+      stroke: mist,
+      width: 0.7,
     });
   }
   const corners = state.triangles.flatMap((triangle) => triangle.corners.map(([x, y]) => ({ x, y })));

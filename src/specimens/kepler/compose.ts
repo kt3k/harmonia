@@ -33,7 +33,7 @@ export function composeKepler(
         op: "polygon",
         points: polygon,
         fill,
-        opacity: s === active ? 0.42 : 0.16,
+        opacity: s === active ? 0.85 : 0.66,
       });
     }
   }

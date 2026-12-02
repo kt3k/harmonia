@@ -42,7 +42,7 @@ export function composeChladni(
       [0, 1],
     ],
     stroke: ink,
-    width: 1.4,
+    width: 1.9,
     closed: true,
   });
   const belly: Array<{ x: number; y: number; r: number; fill: string; opacity?: number }> = [];
@@ -71,7 +71,7 @@ export function composeChladni(
         const p = edgePoint(i, j, n, corners, e0);
         const q = edgePoint(i, j, n, corners, e1);
         if (nearRim(p) && nearRim(q)) continue;
-        items.push({ op: "line", x1: p[0], y1: p[1], x2: q[0], y2: q[1], stroke: ink, width: 1.35, opacity: 0.92 });
+        items.push({ op: "line", x1: p[0], y1: p[1], x2: q[0], y2: q[1], stroke: ink, width: 1.25, opacity: 0.92 });
       }
     }
   }

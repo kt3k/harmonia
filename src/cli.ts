@@ -18,16 +18,16 @@ type Parsed = {
   set: Record<string, number>;
 };
 
-const help = `Harmonia — 現象の図譜
+const help = `Harmonia — an atlas of phenomena
 
-  harmonia check [標本] --json [--set key=value] [--seed n]
+  harmonia check [specimen] --json [--set key=value] [--seed n]
   harmonia build [--out dist]
   harmonia verify [--out dist] --json
   harmonia serve [--out dist] [--port 4173]
   harmonia list
 
-既定の標本は phyllotaxis, fourier, resonance。
-check は保存則・対称性・数値誤差・発散を調べ、失敗には Fix: を付けます。
+The default specimens are phyllotaxis, fourier, and resonance.
+check tests conservation, symmetry, numerical error, and divergence, and attaches a Fix: to each failure.
 `;
 
 async function main(argv: string[]): Promise<number> {
@@ -65,14 +65,14 @@ async function main(argv: string[]): Promise<number> {
     await serve(args.out, args.port);
     return 0;
   }
-  process.stderr.write(`未知のコマンドです: ${args.command || "(なし)"}\n\n${help}`);
+  process.stderr.write(`Unknown command: ${args.command || "(none)"}\n\n${help}`);
   return 2;
 }
 
 function commandCheck(args: Parsed): number {
   const id = args.positionals[0];
   if (Object.keys(args.set).length > 0 && !id) {
-    process.stderr.write("Fix: --set は標本を一つ指定したときだけ使えます。例: harmonia check phyllotaxis --set angleDeg=90 --json\n");
+    process.stderr.write("Fix: --set applies only when a single specimen is named. Example: harmonia check phyllotaxis --set angleDeg=90 --json\n");
     return 2;
   }
   try {
@@ -83,7 +83,7 @@ function commandCheck(args: Parsed): number {
     }
     const specimen = getSpecimen(id);
     if (!specimen) {
-      process.stderr.write(`未知の標本です: ${id}\n`);
+      process.stderr.write(`Unknown specimen: ${id}\n`);
       return 2;
     }
     const report = runChecks(specimen, { params: args.set, seed: args.seed });
@@ -179,17 +179,17 @@ function parseArgs(argv: string[]): Parsed {
     else if (token === "--set") {
       const pair = argv[++i] ?? "";
       const eq = pair.indexOf("=");
-      if (eq <= 0) throw new Error(`--set の形式は key=value です: ${pair}`);
+      if (eq <= 0) throw new Error(`--set must be key=value: ${pair}`);
       const value = Number(pair.slice(eq + 1));
-      if (!Number.isFinite(value)) throw new Error(`--set ${pair} の値が数ではありません`);
+      if (!Number.isFinite(value)) throw new Error(`--set ${pair} is not a number`);
       parsed.set[pair.slice(0, eq)] = value;
     } else if (token.startsWith("--set=")) {
       const pair = token.slice("--set=".length);
       const eq = pair.indexOf("=");
-      if (eq <= 0) throw new Error(`--set の形式は key=value です`);
+      if (eq <= 0) throw new Error(`--set must be key=value`);
       parsed.set[pair.slice(0, eq)] = Number(pair.slice(eq + 1));
     } else if (token.startsWith("-")) {
-      throw new Error(`未知のオプションです: ${token}`);
+      throw new Error(`Unknown option: ${token}`);
     } else parsed.positionals.push(token);
   }
   return parsed;

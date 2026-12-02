@@ -14,42 +14,42 @@ export function verifySite(outDir: string): VerifyReport {
   const pages: string[] = [];
   const indexPath = path.join(outDir, "index.html");
   if (!fs.existsSync(indexPath)) {
-    problems.push("dist/index.html がありません。先に harmonia build を実行してください。");
+    problems.push("dist/index.html is missing. Run harmonia build first.");
   } else {
     const index = fs.readFileSync(indexPath, "utf8");
     pages.push(indexPath);
-    if (!index.includes("<svg")) problems.push("図譜の索引に、シミュレーションから描いた SVG がありません。");
-    if (externalReference(index)) problems.push("索引 HTML が外部 URL を参照しています。");
+    if (!index.includes("<svg")) problems.push("The atlas index has no SVG drawn from the simulation.");
+    if (externalReference(index)) problems.push("The index HTML refers to an external URL.");
     for (const specimen of specimens) {
       if (!index.includes(`${specimen.id}/index.html`)) {
-        problems.push(`索引から ${specimen.id} へリンクしていません。`);
+        problems.push(`The index does not link to ${specimen.id}.`);
       }
     }
   }
   for (const specimen of specimens) {
     const pagePath = path.join(outDir, specimen.id, "index.html");
     if (!fs.existsSync(pagePath)) {
-      problems.push(`${specimen.id}/index.html がありません。`);
+      problems.push(`${specimen.id}/index.html is missing.`);
       continue;
     }
     pages.push(pagePath);
     const html = fs.readFileSync(pagePath, "utf8");
-    if (html.length < 8_000) problems.push(`${specimen.id} の HTML が小さすぎます。`);
-    if (!html.includes('id="app"')) problems.push(`${specimen.id} に #app がありません。`);
-    if (!html.includes('id="colophon-data"')) problems.push(`${specimen.id} に検定の奥付がありません。`);
+    if (html.length < 8_000) problems.push(`The HTML for ${specimen.id} is too small.`);
+    if (!html.includes('id="app"')) problems.push(`${specimen.id} has no #app.`);
+    if (!html.includes('id="colophon-data"')) problems.push(`${specimen.id} has no verification colophon.`);
     if (!html.includes(`"specimen":"${specimen.id}"`) && !html.includes(`"specimen": "${specimen.id}"`)) {
-      problems.push(`${specimen.id} の奥付に標本名がありません。`);
+      problems.push(`The colophon of ${specimen.id} does not name the specimen.`);
     }
     if (!html.includes('"ok":true') && !html.includes('"ok": true')) {
-      problems.push(`${specimen.id} の奥付が検定済みになっていません。`);
+      problems.push(`The colophon of ${specimen.id} is not marked verified.`);
     }
     if (!html.includes("sceneToSvg") && !html.includes("<svg") && !html.includes("figure-host")) {
-      problems.push(`${specimen.id} に図の描画先がありません。`);
+      problems.push(`${specimen.id} has nowhere to draw the figure.`);
     }
-    if (/<script[^>]+src=/i.test(html)) problems.push(`${specimen.id} が外部スクリプトを読んでいます。`);
-    if (/<link[^>]+href=/i.test(html)) problems.push(`${specimen.id} が外部スタイルを読んでいます。`);
-    if (externalReference(html)) problems.push(`${specimen.id} が外部 URL を参照しています。`);
-    if (!html.includes(specimen.meta.title)) problems.push(`${specimen.id} の束に標題がありません。`);
+    if (/<script[^>]+src=/i.test(html)) problems.push(`${specimen.id} loads an external script.`);
+    if (/<link[^>]+href=/i.test(html)) problems.push(`${specimen.id} loads an external stylesheet.`);
+    if (externalReference(html)) problems.push(`${specimen.id} refers to an external URL.`);
+    if (!html.includes(specimen.meta.title)) problems.push(`The bundle for ${specimen.id} has no title.`);
   }
   return { ok: problems.length === 0, outDir, pages, problems };
 }

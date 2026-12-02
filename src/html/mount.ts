@@ -73,13 +73,13 @@ export function mount(root: HTMLElement, plate: MountedPlate, colophon: Colophon
   play.addEventListener("click", () => {
     playing = !playing;
     play.setAttribute("aria-pressed", playing ? "true" : "false");
-    play.textContent = playing ? "停止" : "再生";
+    play.textContent = playing ? "Stop" : "Play";
     if (playing && time >= (plate.timebase(params, current())?.max ?? 1) - 1e-6) time = 0;
   });
   timeSlider.addEventListener("input", () => {
     playing = false;
     play.setAttribute("aria-pressed", "false");
-    play.textContent = "再生";
+    play.textContent = "Play";
     time = Number(timeSlider.value);
     paint();
   });
@@ -131,7 +131,7 @@ export function mount(root: HTMLElement, plate: MountedPlate, colophon: Colophon
     const base = plate.timebase(params, stage);
     time = initialTime(stage, base);
     playing = false;
-    play.textContent = "再生";
+    play.textContent = "Play";
     play.setAttribute("aria-pressed", "false");
     renderReading(stage);
     renderInstruments(stage);
@@ -139,7 +139,7 @@ export function mount(root: HTMLElement, plate: MountedPlate, colophon: Colophon
   }
 
   function renderReading(stage: Stage): void {
-    kicker.textContent = `${stage.kicker} / 全${plate.meta.stages.length}景`;
+    kicker.textContent = `${stage.kicker} of ${plate.meta.stages.length}`;
     stageTitle.textContent = stage.title;
     prompt.textContent = stage.prompt;
     prose.textContent = stage.prose;
@@ -185,7 +185,7 @@ export function mount(root: HTMLElement, plate: MountedPlate, colophon: Colophon
     if (stage.controls.length === 0) {
       const note = document.createElement("p");
       note.className = "quiet";
-      note.textContent = "この景では、まず図と標箋の数を見てください。";
+      note.textContent = "On this opening, begin with the figure and the numbers on the label.";
       controls.append(note);
     }
     for (const id of stage.controls) {
@@ -322,8 +322,8 @@ export function mount(root: HTMLElement, plate: MountedPlate, colophon: Colophon
     });
     seal.className = off ? "seal variant" : "seal verified";
     seal.textContent = off
-      ? "試行中の変種。このパラメータは check の既定標本から外れています。"
-      : "検定済みの標本。既定のパラメータで保存則・対称性・数値誤差を通過しています。";
+      ? "Trial variant. These parameters have left the default specimen that check certifies."
+      : "Verified specimen. The defaults have passed conservation, symmetry, and numerical error.";
   }
 
   function renderPresetsPressed(stage: Stage): void {
@@ -371,7 +371,7 @@ function shell(meta: SpecimenMeta): string {
       <header class="mast">
         <div>
           <p class="brand">Harmonia</p>
-          <p class="brand-sub">現象の図譜</p>
+          <p class="brand-sub">Atlas of phenomena</p>
         </div>
         <div>
           <p class="plate-no">Plate ${escapeText(meta.plate)}</p>
@@ -385,7 +385,7 @@ function shell(meta: SpecimenMeta): string {
         <figure class="plate">
           <div class="frame" data-aspect="square" data-has-inset="false">
             <div id="figure" class="figure-host" role="img"></div>
-            <p class="inset-label">係数</p>
+            <p class="inset-label">Coefficients</p>
             <div id="inset" class="inset-host" hidden></div>
           </div>
           <figcaption>
@@ -393,8 +393,8 @@ function shell(meta: SpecimenMeta): string {
             <ol class="metrics"></ol>
           </figcaption>
           <div class="transport" hidden>
-            <button type="button" class="text-button" data-play aria-pressed="false">再生</button>
-            <input data-time type="range" min="0" max="1" step="0.001" value="0" aria-label="時間">
+            <button type="button" class="text-button" data-play aria-pressed="false">Play</button>
+            <input data-time type="range" min="0" max="1" step="0.001" value="0" aria-label="Time">
             <span class="time-readout"></span>
           </div>
           <p class="seal verified"></p>
@@ -405,25 +405,25 @@ function shell(meta: SpecimenMeta): string {
           <p class="prompt"></p>
           <p class="prose"></p>
           <details class="fold hint-fold">
-            <summary>手がかり</summary>
+            <summary>Clue</summary>
             <p></p>
           </details>
           <details class="fold law-fold">
-            <summary>式</summary>
+            <summary>Law</summary>
             <p class="expr"></p>
             <p class="note"></p>
           </details>
           <div class="presets"></div>
           <form class="controls"></form>
           <details class="fold advanced">
-            <summary>数値パラメータ</summary>
+            <summary>Numerical parameters</summary>
             <div class="advanced-body"></div>
           </details>
-          <label class="hint"><input data-follow type="checkbox" checked> 景を移すとき、その景の配置に戻す</label>
-          <nav class="pager" aria-label="景">
-            <button type="button" data-dir="-1">前の景</button>
+          <label class="hint follow"><input data-follow type="checkbox" checked> On changing opening, restore that opening's arrangement</label>
+          <nav class="pager" aria-label="Openings">
+            <button type="button" data-dir="-1">Previous</button>
             <div class="ticks"></div>
-            <button type="button" data-dir="1">次の景</button>
+            <button type="button" data-dir="1">Next</button>
           </nav>
         </section>
       </div>

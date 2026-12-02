@@ -18,7 +18,7 @@ export const phyllotaxisPlate = {
   metrics: phyllotaxisMetrics,
   timebase(params: PhyllotaxisParams, stage: { playback?: string }): Timebase | null {
     if (stage.playback !== "growth") return null;
-    return { max: 1, speed: 0.16, label: "成長" };
+    return { max: 1, speed: 0.16, label: "Growth" };
   },
 };
 

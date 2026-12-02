@@ -4,7 +4,7 @@ import { runChecks } from "../src/core/check.js";
 import { resonance } from "../src/specimens/resonance/index.js";
 import type { ResonanceState } from "../src/specimens/resonance/simulate.js";
 
-test("逆二乗と 3:2 共鳴は検定を通る", () => {
+test("the inverse square and the 3:2 resonance pass the checks", () => {
   const report = runChecks(resonance);
   assert.equal(report.ok, true, report.fixes.join("\n"));
   for (const id of ["energy-conservation", "angular-momentum", "runge-lenz", "orbit-closure", "analytic-agreement", "resonance-lock", "relative-closure"]) {
@@ -12,7 +12,7 @@ test("逆二乗と 3:2 共鳴は検定を通る", () => {
   }
 });
 
-test("陽的 Euler はエネルギー保存を破り Fix が Verlet を示す", () => {
+test("explicit Euler breaks energy conservation, and the Fix names Verlet", () => {
   const report = runChecks(resonance, { params: { integrator: 1, periods: 4, stepsPerPeriod: 1800 } });
   assert.equal(report.ok, false);
   const energy = report.checks.find((check) => check.id === "energy-conservation");
@@ -22,7 +22,7 @@ test("陽的 Euler はエネルギー保存を破り Fix が Verlet を示す", 
   assert.match(energy?.fix ?? "", /H = \|v\|/);
 });
 
-test("力の指数を外すと Runge–Lenz が保存しないがエネルギーは残る", () => {
+test("leaving the force law frees the Runge–Lenz vector while energy remains", () => {
   const report = runChecks(resonance, { params: { forceExponent: 2.4, integrator: 0 } });
   assert.equal(report.ok, false);
   assert.equal(report.checks.find((check) => check.id === "energy-conservation")?.ok, true);
@@ -35,7 +35,7 @@ test("力の指数を外すと Runge–Lenz が保存しないがエネルギー
   assert.equal(report.checks.find((check) => check.id === "orbit-closure")?.ok, false);
 });
 
-test("共鳴を外すと σ が循環する", () => {
+test("detuning the resonance sets σ circulating", () => {
   const report = runChecks(resonance, { params: { resonanceDetune: 0.05 } });
   assert.equal(report.ok, false);
   const lock = report.checks.find((check) => check.id === "resonance-lock");
@@ -48,7 +48,7 @@ test("共鳴を外すと σ が循環する", () => {
   assert.equal(report.checks.find((check) => check.id === "energy-conservation")?.ok, true);
 });
 
-test("刻みが粗いと数値誤差の検定が落ちる", () => {
+test("a coarse step fails the numerical-error check", () => {
   const report = runChecks(resonance, { params: { stepsPerPeriod: 40, periods: 2, integrator: 0, forceExponent: 2 } });
   assert.equal(report.ok, false);
   const analytic = report.checks.find((check) => check.id === "analytic-agreement");
@@ -57,7 +57,7 @@ test("刻みが粗いと数値誤差の検定が落ちる", () => {
   assert.match(analytic?.fix ?? "", /stepsPerPeriod|x=a\(cos E/);
 });
 
-test("発散した軌跡は divergence の Fix を返す", () => {
+test("a diverged trajectory returns a divergence Fix", () => {
   const report = runChecks(resonance, {
     simulate: (params, seed) => {
       const state = resonance.simulate(params, seed);

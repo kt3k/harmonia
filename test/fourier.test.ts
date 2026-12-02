@@ -4,12 +4,12 @@ import { runChecks } from "../src/core/check.js";
 import { GIBBS_CONSTANT, sineIntegral } from "../src/core/numbers.js";
 import { fourier } from "../src/specimens/fourier/index.js";
 
-test("Si(π) からギブズ定数が決まる", () => {
+test("Si(π) determines the Gibbs constant", () => {
   assert.ok(Math.abs(sineIntegral(Math.PI) - 1.851937051982466) < 1e-12);
   assert.ok(Math.abs(GIBBS_CONSTANT - 1.1789797444721675) < 1e-12);
 });
 
-test("矩形波の部分和はギブズ現象の検定を通る", () => {
+test("the square-wave partial sum passes the Gibbs checks", () => {
   const report = runChecks(fourier);
   assert.equal(report.ok, true, report.fixes.join("\n"));
   const gibbs = report.checks.find((check) => check.id === "gibbs-overshoot");
@@ -17,7 +17,7 @@ test("矩形波の部分和はギブズ現象の検定を通る", () => {
   assert.match(gibbs?.detail ?? "", /1\.17/);
 });
 
-test("偶数次を混ぜると対称性が壊れ Fix が式を示す", () => {
+test("mixing even orders breaks the symmetry, and the Fix states the law", () => {
   const report = runChecks(fourier, { params: { harmonicMode: 1, terms: 24 } });
   assert.equal(report.ok, false);
   const symmetry = report.checks.find((check) => check.id === "reflection-symmetry");
@@ -29,7 +29,7 @@ test("偶数次を混ぜると対称性が壊れ Fix が式を示す", () => {
   assert.equal(coeff?.ok, false);
 });
 
-test("σ 因子は過衝を消し、古典的部分和の検定に落ちる", () => {
+test("the σ factor removes the overshoot and fails the classical partial-sum check", () => {
   const report = runChecks(fourier, { params: { sigma: 1, terms: 64 } });
   assert.equal(report.ok, false);
   const gibbs = report.checks.find((check) => check.id === "gibbs-overshoot");
@@ -38,7 +38,7 @@ test("σ 因子は過衝を消し、古典的部分和の検定に落ちる", ()
   assert.match(gibbs?.fix ?? "", /sigma=0|Si\(π\)|sinc/);
 });
 
-test("減衰を止めると部分和が発散する", () => {
+test("stopping the decay makes the partial sum diverge", () => {
   const report = runChecks(fourier, { params: { decay: 0, terms: 32 } });
   assert.equal(report.ok, false);
   const bounded = report.checks.find((check) => check.id === "bounded");
@@ -47,7 +47,7 @@ test("減衰を止めると部分和が発散する", () => {
   assert.match(bounded?.fix ?? "", /decay/);
 });
 
-test("項が少なすぎるとギブズ極限に到達しない", () => {
+test("too few terms never reach the Gibbs limit", () => {
   const report = runChecks(fourier, { params: { terms: 1 } });
   assert.equal(report.ok, false);
   const gibbs = report.checks.find((check) => check.id === "gibbs-overshoot");

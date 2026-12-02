@@ -44,13 +44,13 @@ Fixed in this pass, previously P1:
 - Plate I / parastichies at opacity 0.55 were hard to count -> two solid families, Prussian and oxide, with the hero family 1.47× the other.
 - Plate XII / sector fills near the 3:1 floor -> inactive 0.78 (4.19:1), active 1.
 - Plate VI / motif size barely moved a watched number -> the label prints motif scale, and the opening says the group does not change when the scale does.
-- Wide charts (Fourier, the two-slit plate, the cascade) are measured in the same 16/10.5 frame the shell already used, so a corner label sits where the audit says it sits.
+- Wide charts (Fourier, the two-slit plate, the cascade) are measured in the same wide frame the shell already used, so a corner label sits where the audit says it sits.
 
 ## Weakest area
 
 Plate XI, the opening that splits the equation of time. The eight is given extra horizontal room for the component graph, so the hero fraction drops to 0.700. That still clears 0.40, and the gilt solstice lines are readable, but it is the smallest figure in the atlas. With more time I would give that opening its own wide frame so the eight and the two causes do not share one square.
 
-The two-slit spectrum is wider than 16/10.5, so a band of paper remains above the fringes. Cropping it further would squash the intensity. I would not.
+The two-slit spectrum is wider than the wide frame, so a band of paper remains above the fringes. Cropping it further would squash the intensity. I would not.
 
 ## Kept on purpose
 

@@ -1,0 +1,31 @@
+{
+  "name": "harmonia",
+  "version": "0.1.0",
+  "description": "数学・物理・天文の現象を、決定的に検証してインタラクティブな図譜 HTML にするハーネス",
+  "type": "module",
+  "bin": {
+    "harmonia": "./dist/cli.js"
+  },
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "tsc --noEmit && tsx --test test/**/*.test.ts",
+    "build": "tsx src/cli.ts build",
+    "check": "tsx src/cli.ts check --json",
+    "verify": "tsx src/cli.ts verify --json",
+    "serve": "tsx src/cli.ts serve",
+    "harmonia": "tsx src/cli.ts"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^22.15.21",
+    "esbuild": "^0.25.5",
+    "tsx": "^4.20.3",
+    "typescript": "^5.8.3"
+  }
+}

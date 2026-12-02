@@ -14,7 +14,7 @@ function run(args: string[]): { status: number | null; stdout: string; stderr: s
   return { status: result.status, stdout: result.stdout, stderr: result.stderr };
 }
 
-test("check --json は三つの標本を pass で返す", () => {
+test("check --json passes all three specimens", () => {
   const result = run(["check", "--json"]);
   assert.equal(result.status, 0, result.stderr);
   const report = JSON.parse(result.stdout) as { ok: boolean; results: Array<{ specimen: string; ok: boolean; fixes: string[] }> };
@@ -26,16 +26,16 @@ test("check --json は三つの標本を pass で返す", () => {
   assert.ok(report.results.every((item) => item.ok && item.fixes.length === 0));
 });
 
-test("崩した開度の check --json は失敗し Fix: を返す", () => {
+test("a broken divergence fails check --json and returns a Fix:", () => {
   const result = run(["check", "phyllotaxis", "--json", "--set", "angleDeg=90"]);
   assert.equal(result.status, 1);
   const report = JSON.parse(result.stdout) as { ok: boolean; results: Array<{ ok: boolean; fixes: string[] }> };
   assert.equal(report.ok, false);
   assert.match(result.stdout, /Fix:/);
-  assert.match(report.results[0]?.fixes[0] ?? "", /黄金角|3−√5|137\.507764/);
+  assert.match(report.results[0]?.fixes[0] ?? "", /golden angle|3−√5|137\.507764/);
 });
 
-test("build した HTML は自己完結で、索引の図はシミュレーション由来", () => {
+test("built HTML is self-contained, and the index figures come from the simulation", () => {
   const out = mkdtempSync(path.join(tmpdir(), "harmonia-"));
   return buildSite(out).then((built) => {
     const report = verifySite(built.outDir);

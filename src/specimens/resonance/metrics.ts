@@ -7,8 +7,8 @@ export function resonanceMetrics(state: ResonanceState, _params: ResonanceParams
     { id: "energy", label: "|ΔH|/|H|", display: formatSci(state.energyDrift, 2), value: state.energyDrift },
     { id: "angular", label: "|ΔL|/|L|", display: formatSci(state.angularDrift, 2), value: state.angularDrift },
     { id: "runge", label: "|ΔA|", display: formatSci(state.rungeLenzDrift, 2), value: state.rungeLenzDrift },
-    { id: "closure", label: "閉軌道誤差", display: formatSci(state.closureError, 2), value: state.closureError },
-    { id: "period", label: "周期比", display: formatFixed(state.periodRatio, 4), value: state.periodRatio },
-    { id: "sigma", label: "max |σ|", display: `${formatSci(state.pair.sigmaDrift, 2)} rad`, value: state.pair.sigmaDrift },
+    { id: "closure", label: "Closure error", display: formatSci(state.closureError, 2), value: state.closureError },
+    { id: "period", label: "Period ratio", display: formatFixed(state.periodRatio, 4), value: state.periodRatio },
+    { id: "sigma", label: "Max |σ|", display: `${formatSci(state.pair.sigmaDrift, 2)} rad`, value: state.pair.sigmaDrift },
   ];
 }

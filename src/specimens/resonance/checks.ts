@@ -13,8 +13,8 @@ export const resonanceChecks: Array<CheckDef<ResonanceParams, ResonanceState>> =
   {
     id: "determinism",
     kind: "identity",
-    title: "同じ初期条件から同じ軌跡が出る",
-    law: "積分は種を持たない決定的写像",
+    title: "The same initial conditions yield the same trajectory",
+    law: "The integration is a deterministic map and carries no seed",
     run: ({ params, seed, state, simulate }) => {
       const again = simulate(params, seed) as ResonanceState;
       const a = state.samples[state.samples.length - 1];
@@ -27,23 +27,23 @@ export const resonanceChecks: Array<CheckDef<ResonanceParams, ResonanceState>> =
         state.energyDrift === again.energyDrift &&
         state.pair.sigmaDrift === again.pair.sigmaDrift;
       return same
-        ? pass(`終端 (${formatSci(a.x, 4)}, ${formatSci(a.y, 4)}) は再実行と一致`)
+        ? pass(`The endpoint (${formatSci(a.x, 4)}, ${formatSci(a.y, 4)}) matches a second run`)
         : fail(
-            "同じパラメータで軌跡が一致しません。",
-            "Fix: 中心力の積分に乱数や可変な時間刻みの曖昧さを入れないでください。初期条件は近点 x=a(1−e), v=√(GM(1+e)/(a(1−e))) です。",
+            "The same parameters do not reproduce the trajectory.",
+            "Fix: Do not put a random source, or an ambiguous variable step, into the central-force integration. The initial conditions are periapsis at x=a(1−e), v=√(GM(1+e)/(a(1−e))).",
           );
     },
   },
   {
     id: "energy-conservation",
     kind: "conservation",
-    title: "ハミルトニアンが保存する",
+    title: "The Hamiltonian is conserved",
     law: hamiltonian,
     run: ({ params, state }) => {
       if (state.diverged || !Number.isFinite(state.energyDrift)) {
         return fail(
-          "エネルギーを測る前に軌道が発散しました。",
-          `Fix: 時間発展が発散しています。forceExponent=${params.forceExponent}、integrator=${integratorName(params)}、stepsPerPeriod=${Math.round(params.stepsPerPeriod)}。加速度は a=−GM r/|r|^{α+1} です。α=2、integrator=0（velocity Verlet）、stepsPerPeriod≥1000 に戻してください。`,
+          "The orbit diverged before the energy could be measured.",
+          `Fix: The time evolution has diverged. forceExponent=${params.forceExponent}, integrator=${integratorName(params)}, stepsPerPeriod=${Math.round(params.stepsPerPeriod)}. The acceleration is a=−GM r/|r|^{α+1}. Return to α=2, integrator=0 (velocity Verlet), and stepsPerPeriod≥1000.`,
         );
       }
       if (state.energyDrift <= 2e-4) {
@@ -51,137 +51,137 @@ export const resonanceChecks: Array<CheckDef<ResonanceParams, ResonanceState>> =
       }
       if (Math.round(params.integrator) === 1) {
         return fail(
-          `エネルギー相対誤差 ${formatSci(state.energyDrift, 3)} が許容 2×10⁻⁴ を超えました。`,
-          `Fix: integrator=1 は陽的 Euler 法で、ハミルトニアン ${hamiltonian} を保存しません。integrator=0（velocity Verlet）にしてください。測定された相対ドリフトは ${formatSci(state.energyDrift, 3)} です。`,
+          `The relative energy error ${formatSci(state.energyDrift, 3)} has passed the tolerance 2×10⁻⁴.`,
+          `Fix: integrator=1 is the explicit Euler method, and it does not conserve the Hamiltonian ${hamiltonian}. Set integrator=0 (velocity Verlet). The measured relative drift is ${formatSci(state.energyDrift, 3)}.`,
         );
       }
       return fail(
-        `エネルギー相対誤差 ${formatSci(state.energyDrift, 3)}。`,
-        `Fix: stepsPerPeriod=${Math.round(params.stepsPerPeriod)} では刻みが粗く、${hamiltonian} の相対誤差が ${formatSci(state.energyDrift, 3)} です。stepsPerPeriod を 1000 以上、integrator=0 にしてください。`,
+        `Relative energy error ${formatSci(state.energyDrift, 3)}.`,
+        `Fix: At stepsPerPeriod=${Math.round(params.stepsPerPeriod)} the step is too coarse, and the relative error in ${hamiltonian} is ${formatSci(state.energyDrift, 3)}. Set stepsPerPeriod to 1000 or more, and integrator=0.`,
       );
     },
   },
   {
     id: "angular-momentum",
     kind: "conservation",
-    title: "角運動量が保存する",
+    title: "Angular momentum is conserved",
     law: "L = x v_y − y v_x",
     run: ({ params, state }) => {
       if (state.angularDrift <= 1e-6) return pass(`|ΔL|/|L| = ${formatSci(state.angularDrift, 2)}`);
       return fail(
-        `角運動量の相対誤差 ${formatSci(state.angularDrift, 3)}。`,
-        `Fix: 中心力 a=−GM r/|r|^{α+1} は角運動量 L=x v_y−y v_x を保存しますが、integrator=${integratorName(params)} の離散化がそれを破っています（相対誤差 ${formatSci(state.angularDrift, 3)}）。integrator=0（velocity Verlet）にしてください。`,
+        `Relative error in angular momentum ${formatSci(state.angularDrift, 3)}.`,
+        `Fix: The central force a=−GM r/|r|^{α+1} conserves the angular momentum L=x v_y−y v_x, but the discretization of integrator=${integratorName(params)} breaks it (relative error ${formatSci(state.angularDrift, 3)}). Set integrator=0 (velocity Verlet).`,
       );
     },
   },
   {
     id: "runge-lenz",
     kind: "symmetry",
-    title: "Runge–Lenz ベクトルが近点を保持する",
-    law: "A = (v × L) / GM − r̂ は α = 2 で保存",
+    title: "The Runge–Lenz vector holds periapsis",
+    law: "A = (v × L) / GM − r̂ is conserved at α = 2",
     run: ({ params, state }) => {
       const drift = state.rungeLenzDrift;
       if (Math.abs(params.forceExponent - 2) > 1e-9) {
         return fail(
-          `|ΔA| = ${formatSci(drift, 3)}。力の指数は ${params.forceExponent}。`,
-          `Fix: forceExponent=${params.forceExponent} では加速度 a=−GM r/|r|^{α+1} が逆二乗則 a=−GM r/|r|^3 ではありません。Runge–Lenz ベクトル A=(v×L)/GM−r̂ が保存されるのは forceExponent=2 のときだけです。測定 |ΔA|=${formatSci(drift, 3)}。`,
+          `|ΔA| = ${formatSci(drift, 3)}. The force exponent is ${params.forceExponent}.`,
+          `Fix: At forceExponent=${params.forceExponent} the acceleration a=−GM r/|r|^{α+1} is not the inverse-square law a=−GM r/|r|^3. The Runge–Lenz vector A=(v×L)/GM−r̂ is conserved only at forceExponent=2. Measured |ΔA|=${formatSci(drift, 3)}.`,
         );
       }
       if (drift <= 1e-3) return pass(`|ΔA| = ${formatSci(drift, 2)}`);
       return fail(
-        `|ΔA| = ${formatSci(drift, 3)} が許容 10⁻³ を超えました。`,
-        `Fix: A=(v×L)/GM−r̂ のドリフトが ${formatSci(drift, 3)} です。integrator=${integratorName(params)}、stepsPerPeriod=${Math.round(params.stepsPerPeriod)}。forceExponent=2 の velocity Verlet（integrator=0）で stepsPerPeriod≥1000 にしてください。陽的 Euler は近点を回します。`,
+        `|ΔA| = ${formatSci(drift, 3)} has passed the tolerance 10⁻³.`,
+        `Fix: The drift of A=(v×L)/GM−r̂ is ${formatSci(drift, 3)}. integrator=${integratorName(params)}, stepsPerPeriod=${Math.round(params.stepsPerPeriod)}. Use velocity Verlet (integrator=0) at forceExponent=2 with stepsPerPeriod≥1000. Explicit Euler swings periapsis around.`,
       );
     },
   },
   {
     id: "orbit-closure",
     kind: "accuracy",
-    title: "一周期後に位置が戻る",
+    title: "After one period the position returns",
     law: "r(T) = r(0),  T = 2π √(a³/GM)",
     run: ({ params, state }) => {
       if (state.closureError <= 5e-3) return pass(`|r(T)−r(0)|/a = ${formatSci(state.closureError, 2)}`);
       if (Math.abs(params.forceExponent - 2) > 1e-9) {
         return fail(
-          `一周期後のずれは a の ${formatSci(state.closureError, 3)} 倍です。`,
-          `Fix: forceExponent=${params.forceExponent} では軌道がケプラー周期 T=2π√(a³/GM) で閉じません（位置のずれ ${formatSci(state.closureError, 3)} a）。閉じるのは逆二乗則 forceExponent=2 だけです。`,
+          `After one period the position is off by ${formatSci(state.closureError, 3)} times a.`,
+          `Fix: At forceExponent=${params.forceExponent} the orbit does not close on the Keplerian period T=2π√(a³/GM) (the position is off by ${formatSci(state.closureError, 3)} a). Only the inverse-square law, forceExponent=2, closes.`,
         );
       }
       return fail(
-        `一周期後のずれは a の ${formatSci(state.closureError, 3)} 倍です。`,
-        `Fix: 数値軌道が T=2π√(a³/GM) で閉じていません（ずれ ${formatSci(state.closureError, 3)} a）。integrator=0、stepsPerPeriod≥1000、forceExponent=2 にしてください。陽的 Euler（integrator=1）は螺旋を描きます。`,
+        `After one period the position is off by ${formatSci(state.closureError, 3)} times a.`,
+        `Fix: The numerical orbit does not close on T=2π√(a³/GM) (off by ${formatSci(state.closureError, 3)} a). Set integrator=0, stepsPerPeriod≥1000, and forceExponent=2. Explicit Euler (integrator=1) draws a spiral.`,
       );
     },
   },
   {
     id: "analytic-agreement",
     kind: "accuracy",
-    title: "軌跡がケプラー楕円と一致する",
+    title: "The trajectory matches the Keplerian ellipse",
     law: "x = a (cos E − e),  y = a √(1−e²) sin E",
     run: ({ params, state }) => {
       if (state.analyticRms <= 5e-3 && Math.abs(params.forceExponent - 2) < 1e-9) {
         return pass(`RMS / a = ${formatSci(state.analyticRms, 2)}`);
       }
       return fail(
-        `解析的な楕円との RMS 誤差は a の ${formatSci(state.analyticRms, 3)} 倍です。`,
-        `Fix: サンプルがケプラー楕円 x=a(cos E−e), y=a√(1−e²) sin E から外れています（RMS ${formatSci(state.analyticRms, 3)} a）。この恒等式は forceExponent=2 とシンプレクティックな刻み integrator=0 を必要とします。いま forceExponent=${params.forceExponent}、integrator=${integratorName(params)}、stepsPerPeriod=${Math.round(params.stepsPerPeriod)}。`,
+        `The RMS error against the analytic ellipse is ${formatSci(state.analyticRms, 3)} times a.`,
+        `Fix: The samples have left the Keplerian ellipse x=a(cos E−e), y=a√(1−e²) sin E (RMS ${formatSci(state.analyticRms, 3)} a). This identity requires forceExponent=2 and a symplectic step, integrator=0. Now forceExponent=${params.forceExponent}, integrator=${integratorName(params)}, stepsPerPeriod=${Math.round(params.stepsPerPeriod)}.`,
       );
     },
   },
   {
     id: "kepler-third",
     kind: "identity",
-    title: "動径周期がケプラーの第三法則と一致する",
+    title: "The radial period matches Kepler's third law",
     law: "T = 2π √(a³/GM)",
     run: ({ params, state }) => {
       const err = Math.abs(state.periodRatio - 1);
       if (err <= 0.008) return pass(`T_measured / T = ${formatSci(state.periodRatio, 4)}`);
       return fail(
-        `測定周期はケプラー周期の ${formatSci(state.periodRatio, 4)} 倍です。`,
-        `Fix: 近点から近点までの時間が T=2π√(a³/GM) と一致しません（比 ${formatSci(state.periodRatio, 4)}）。forceExponent=${params.forceExponent} は逆二乗の α=2 から外れているか、integrator=${integratorName(params)} の刻み stepsPerPeriod=${Math.round(params.stepsPerPeriod)} が粗すぎます。`,
+        `The measured period is ${formatSci(state.periodRatio, 4)} times the Keplerian period.`,
+        `Fix: The time from periapsis to periapsis does not match T=2π√(a³/GM) (ratio ${formatSci(state.periodRatio, 4)}). Either forceExponent=${params.forceExponent} has left the inverse-square α=2, or the step of integrator=${integratorName(params)}, stepsPerPeriod=${Math.round(params.stepsPerPeriod)}, is too coarse.`,
       );
     },
   },
   {
     id: "no-divergence",
     kind: "divergence",
-    title: "軌道が有限半径に留まる",
-    law: "|r| は有界",
+    title: "The orbit stays at a finite radius",
+    law: "|r| is bounded",
     run: ({ params, state }) => {
       if (!state.diverged && state.maxRadius < 8 * state.semiMajor && state.samples.every((sample) => Number.isFinite(sample.x) && Number.isFinite(sample.y))) {
         return pass(`max |r| = ${formatSci(state.maxRadius, 3)} a`);
       }
       return fail(
-        `max |r| = ${formatSci(state.maxRadius, 3)}。軌道は発散しました。`,
-        `Fix: 時間発展が発散しています（max |r|=${formatSci(state.maxRadius, 3)}）。forceExponent=${params.forceExponent}、integrator=${integratorName(params)}、stepsPerPeriod=${Math.round(params.stepsPerPeriod)}。加速度 a=−GM r/|r|^{α+1} に対し、α=2 の velocity Verlet に戻してください。`,
+        `max |r| = ${formatSci(state.maxRadius, 3)}. The orbit has diverged.`,
+        `Fix: The time evolution has diverged (max |r|=${formatSci(state.maxRadius, 3)}). forceExponent=${params.forceExponent}, integrator=${integratorName(params)}, stepsPerPeriod=${Math.round(params.stepsPerPeriod)}. For the acceleration a=−GM r/|r|^{α+1}, return to velocity Verlet at α=2.`,
       );
     },
   },
   {
     id: "resonance-lock",
     kind: "identity",
-    title: "3:2 の共鳴引数が停留する",
+    title: "The 3:2 resonant argument stands still",
     law: "σ = 2 λ₁ − 3 λ₂,  a₂/a₁ = (3/2)^{2/3}",
     run: ({ params, state }) => {
       if (state.pair.sigmaDrift <= 1e-6) return pass(`max |σ| = ${formatSci(state.pair.sigmaDrift, 2)} rad`);
       return fail(
-        `共鳴引数は ${formatSci(state.pair.sigmaDrift, 4)} rad まで動きました。`,
-        `Fix: resonanceDetune=${params.resonanceDetune} は外側の半長軸を a₂=a₁·(3/2)^{2/3}·(1+δ) にずらします。3:2 共鳴では δ=0 であり、σ=2λ₁−3λ₂ は定数です。いま |σ| は ${formatSci(state.pair.sigmaDrift, 4)} rad まで動いています。resonanceDetune=0 に戻してください。`,
+        `The resonant argument moved by ${formatSci(state.pair.sigmaDrift, 4)} rad.`,
+        `Fix: resonanceDetune=${params.resonanceDetune} shifts the outer semi-major axis to a₂=a₁·(3/2)^{2/3}·(1+δ). At the 3:2 resonance δ=0, and σ=2λ₁−3λ₂ is constant. |σ| has now moved by ${formatSci(state.pair.sigmaDrift, 4)} rad. Return resonanceDetune to 0.`,
       );
     },
   },
   {
     id: "relative-closure",
     kind: "symmetry",
-    title: "相対軌道が一筆で閉じる",
-    law: "r₂(t) − r₁(t) は超周期で閉じる",
+    title: "The relative orbit closes in one stroke",
+    law: "r₂(t) − r₁(t) closes over the superperiod",
     run: ({ params, state }) => {
       if (state.pair.relativeClosure <= 1e-4) {
         return pass(`|Δr_rel| = ${formatSci(state.pair.relativeClosure, 2)}`);
       }
       return fail(
-        `相対軌道の端のずれは ${formatSci(state.pair.relativeClosure, 4)}。`,
-        `Fix: r₂−r₁ が超周期で閉じていません（ずれ ${formatSci(state.pair.relativeClosure, 4)}）。閉じるのは a₂/a₁=(3/2)^{2/3}、すなわち resonanceDetune=0 のときです。いま δ=${params.resonanceDetune}。`,
+        `The ends of the relative orbit differ by ${formatSci(state.pair.relativeClosure, 4)}.`,
+        `Fix: r₂−r₁ does not close over the superperiod (the discrepancy is ${formatSci(state.pair.relativeClosure, 4)}). It closes when a₂/a₁=(3/2)^{2/3}, that is, when resonanceDetune=0. Now δ=${params.resonanceDetune}.`,
       );
     },
   },

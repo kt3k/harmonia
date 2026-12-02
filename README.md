@@ -1,22 +1,22 @@
 # Harmonia
 
-数学・物理・天文の現象を、**決定的なシミュレーション**で再現し、**インタラクティブな図譜 HTML** として開くためのハーネスです。
+A harness for reproducing phenomena in mathematics, physics, and astronomy with a **deterministic simulation**, and for opening them as an **interactive atlas**.
 
-見た目がそれらしい絵では通しません。標本は数式・パラメータ・シード・段階的な読み・描画定義を一つのレシピに閉じ込め、`check --json` が保存則、対称性、数値誤差、発散を検証します。失敗したときは、どの式のどのパラメータが原因かを `Fix:` で返します。
+A picture that merely looks right does not pass. A specimen binds the formula, the parameters, the seed, the guided reading, and the drawing into one recipe. `check --json` tests conservation, symmetry, numerical error, and divergence. On failure it returns a `Fix:` that names the formula and the parameter responsible.
 
-元の構想は [mathematical-phenomena-atlas](https://github.com/kt3k/ideas/blob/main/mathematical-phenomena-atlas.md) です。印刷用のプレートに加えて、知らない人でも操作しながら法則へ近づけることを、このリポジトリの主出力にしています。設計の詳細は [docs/design.md](docs/design.md) にあります。
+The original sketch is [mathematical-phenomena-atlas](https://github.com/kt3k/ideas/blob/main/mathematical-phenomena-atlas.md). Alongside plates that could be printed, the main output of this repository is a reading a newcomer can work through, by hand, toward the law. The design is set out in [docs/design.md](docs/design.md).
 
-## プレート
+## Plates
 
-| Plate | 標本 | 見ること |
+| Plate | Specimen | What to see |
 | --- | --- | --- |
-| I | 黄金角の葉序 | 開度 π(3−√5) と r = c√n。斜列は隣り合うフィボナッチ数 |
-| II | フーリエ級数とギブズ現象 | 奇数次の部分和。不連続の過衝は (2/π)Si(π) に残り、項を増やしても消えない |
-| III | 閉じた軌道と共鳴 | 逆二乗則だけで Runge–Lenz ベクトルが保存し軌道が閉じる。3:2 では σ = 2λ₁−3λ₂ が停留する |
+| I | Golden-angle phyllotaxis | Divergence π(3−√5) and r = c√n. The parastichies are neighboring Fibonacci numbers |
+| II | Fourier series and the Gibbs phenomenon | The odd partial sum. The overshoot at a jump remains (2/π)Si(π), and further terms do not remove it |
+| III | Closed orbits and resonance | Only the inverse-square law conserves the Runge–Lenz vector and closes the orbit. At 3:2, σ = 2λ₁−3λ₂ stands still |
 
-## 使い方
+## Use
 
-Node.js 22 以降。
+Node.js 22 or later.
 
 ```bash
 npm install
@@ -25,11 +25,11 @@ npm run build
 npm run serve
 ```
 
-ブラウザで <http://127.0.0.1:4173> を開きます。ビルド結果は自己完結した静的ファイルなので、`dist/index.html` を直接開いても動きます。
+Open <http://127.0.0.1:4173>. The build is a self-contained static site, so `dist/index.html` also opens on its own.
 
-各プレートは景（ステージ）で進みます。景には問い、平易な説明、折りたたんだ手がかりと式、その景で触る少数のパラメータ、注目する数値があります。プリセットは、法則が成り立つ点と、わざと外した点を行き来するためのものです。パラメータが既定から離れると、標箋が「試行中の変種」に変わります。
+Each plate proceeds by openings. An opening carries a question, a plain account, a folded clue and formula, the few parameters that opening allows you to touch, and the numbers to watch. Presets move between a point where the law holds and a point where it has been set aside on purpose. Leave the defaults, and the label changes to “trial variant.”
 
-## コマンド
+## Commands
 
 ```bash
 npx tsx src/cli.ts check --json
@@ -41,7 +41,7 @@ npx tsx src/cli.ts verify --json
 npx tsx src/cli.ts list
 ```
 
-`check` は終了コード 0 が pass、1 が検定の失敗です。失敗したレポートには `fixes` が入り、各要素は `Fix:` で始まります。
+`check` exits 0 on a pass and 1 when a verification fails. A failing report carries `fixes`, and each entry begins with `Fix:`.
 
 ```json
 {
@@ -50,24 +50,24 @@ npx tsx src/cli.ts list
     {
       "specimen": "phyllotaxis",
       "fixes": [
-        "Fix: angleDeg を (3−√5)×180 ≈ 137.507764 にしてください。…"
+        "Fix: Set angleDeg to (3−√5)×180 ≈ 137.507764. …"
       ]
     }
   ]
 }
 ```
 
-`build` は既定パラメータの検定が通った標本だけを図譜に入れます。索引のサムネイル SVG は、ブラウザ用キャンバスと同じシーングラフから描いています。
+`build` admits to the atlas only those specimens whose default parameters pass. Index thumbnails are drawn from the same scene graph as the figure in the browser.
 
-## 開発
+## Development
 
 ```bash
 npm run typecheck
 npm test
 ```
 
-標本を足す手順は [docs/design.md](docs/design.md) の「標本を追加する」にあります。シミュレーションは `Math.random` も時計も使わず、同じパラメータとシードから同じ状態を返します。
+Adding a specimen is described in [docs/design.md](docs/design.md), under “Adding a specimen.” The simulation calls neither `Math.random` nor the clock. The same parameters and the same seed return the same state.
 
-## ライセンス
+## License
 
 [MIT](LICENSE)

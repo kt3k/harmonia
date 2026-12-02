@@ -10,35 +10,35 @@ function classical(params: FourierParams): boolean {
 }
 
 function coefficientFix(params: FourierParams): string {
-  return `Fix: 矩形波の係数は b_n = 4/(π n)（n が奇数）、0（n が偶数）です。いま harmonicMode=${Math.round(params.harmonicMode)}、sigma=${Math.round(params.sigma)}、decay=${params.decay}。古典的部分和は harmonicMode=0、sigma=0、decay=1 で、S_N(x)=(4/π) Σ_{k=0}^{N-1} sin((2k+1)x)/(2k+1)。σ 因子 sinc(n/(N+1)) はギブズ過衝を消し、偶数次は対称性 f(π−x)=f(x) を壊します。`;
+  return `Fix: The square-wave coefficients are b_n = 4/(π n) for odd n and 0 for even n. Now harmonicMode=${Math.round(params.harmonicMode)}, sigma=${Math.round(params.sigma)}, decay=${params.decay}. The classical partial sum is harmonicMode=0, sigma=0, decay=1, and S_N(x)=(4/π) Σ_{k=0}^{N-1} sin((2k+1)x)/(2k+1). The σ factor sinc(n/(N+1)) removes the Gibbs overshoot, and the even orders break the symmetry f(π−x)=f(x).`;
 }
 
 export const fourierChecks: Array<CheckDef<FourierParams, FourierState>> = [
   {
     id: "determinism",
     kind: "identity",
-    title: "同じ項数から同じ部分和が出る",
-    law: "S_N はパラメータだけの関数",
+    title: "The same truncation yields the same partial sum",
+    law: "S_N is a function of the parameters alone",
     run: ({ params, seed, state, simulate }) => {
       const again = simulate(params, seed) as FourierState;
       const same = again.atHalfPi === state.atHalfPi && again.energy === state.energy && again.peakY === state.peakY;
       return same
-        ? pass("S(π/2)、山の高さ、Σ b² は再実行と一致")
+        ? pass("S(π/2), the crest, and Σ b² match a second run")
         : fail(
-            "同じパラメータで部分和が一致しません。",
-            "Fix: フーリエ部分和に乱数を入れないでください。b_n は n と harmonicMode、sigma、decay、amplitude だけで決まります。",
+            "The same parameters do not reproduce the partial sum.",
+            "Fix: Do not put a random source into the Fourier partial sum. b_n is fixed by n together with harmonicMode, sigma, decay, and amplitude.",
           );
     },
   },
   {
     id: "coefficient-law",
     kind: "identity",
-    title: "係数が矩形波の法則と一致する",
-    law: "b_n = 4/(π n)（n 奇数）、0（n 偶数）",
+    title: "The coefficients follow the square-wave law",
+    law: "b_n = 4/(π n) (n odd), 0 (n even)",
     run: ({ params, state }) => {
       if (!classical(params)) {
         return fail(
-          `係数則から外れています（harmonicMode=${Math.round(params.harmonicMode)}, sigma=${Math.round(params.sigma)}, decay=${params.decay}）。`,
+          `The coefficients have left the law (harmonicMode=${Math.round(params.harmonicMode)}, sigma=${Math.round(params.sigma)}, decay=${params.decay}).`,
           coefficientFix(params),
         );
       }
@@ -57,27 +57,27 @@ export const fourierChecks: Array<CheckDef<FourierParams, FourierState>> = [
       }
       return worst < 1e-9
         ? pass(`max |Δb| = ${formatSci(worst, 2)}`)
-        : fail(`係数のずれは ${formatSci(worst)}。`, coefficientFix(params));
+        : fail(`The coefficients are off by ${formatSci(worst)}.`, coefficientFix(params));
     },
   },
   {
     id: "reflection-symmetry",
     kind: "symmetry",
-    title: "f(π − x) = f(x) が部分和に残る",
+    title: "f(π − x) = f(x) survives in the partial sum",
     law: "S(π − x) − S(x) = 0",
     run: ({ params, state }) => {
       return state.symmetryError < 1e-8
         ? pass(`max |S(π−x)−S(x)| = ${formatSci(state.symmetryError, 2)}`)
         : fail(
-            `反射対称性の破れは ${formatSci(state.symmetryError, 4)}。`,
-            `Fix: 偶数次の正弦が f(π−x)=f(x) を壊しています（測定値 ${formatSci(state.symmetryError, 4)}）。harmonicMode=0 として b_n = 4/(π n) を奇数 n だけに残してください。いま harmonicMode=${Math.round(params.harmonicMode)} です。`,
+            `The reflection symmetry is broken by ${formatSci(state.symmetryError, 4)}.`,
+            `Fix: Even sines are breaking f(π−x)=f(x) (measured ${formatSci(state.symmetryError, 4)}). Set harmonicMode=0 so that b_n = 4/(π n) remains only for odd n. harmonicMode is currently ${Math.round(params.harmonicMode)}.`,
           );
     },
   },
   {
     id: "leibniz-point",
     kind: "accuracy",
-    title: "x = π/2 でライプニッツ級数に一致する",
+    title: "At x = π/2 the sum is the Leibniz series",
     law: "S_N(π/2) = (4/π) Σ (−1)^k/(2k+1)",
     run: ({ params, state }) => {
       const terms = Math.max(1, Math.round(params.terms));
@@ -87,14 +87,14 @@ export const fourierChecks: Array<CheckDef<FourierParams, FourierState>> = [
       const err = Math.abs(state.atHalfPi - expected);
       if (!classical(params) || err > 1e-8) {
         return fail(
-          `S(π/2) = ${formatFixed(state.atHalfPi, 6)}、ライプニッツ和は ${formatFixed(expected, 6)}。`,
-          `Fix: x=π/2 の部分和は (4A/π) Σ_{k=0}^{N-1} (−1)^k/(2k+1) です（A=amplitude）。ずれ ${formatSci(err)}。harmonicMode=0、sigma=0、decay=1 の奇数次に戻してください。`,
+          `S(π/2) = ${formatFixed(state.atHalfPi, 6)}, and the Leibniz sum is ${formatFixed(expected, 6)}.`,
+          `Fix: The partial sum at x=π/2 is (4A/π) Σ_{k=0}^{N-1} (−1)^k/(2k+1), with A=amplitude. The discrepancy is ${formatSci(err)}. Return to the odd orders with harmonicMode=0, sigma=0, and decay=1.`,
         );
       }
       if (terms >= 40 && Math.abs(state.atHalfPi - params.amplitude) > 0.02) {
         return fail(
-          `N=${terms} でも S(π/2) が振幅から ${formatSci(Math.abs(state.atHalfPi - params.amplitude))} 離れています。`,
-          "Fix: 不連続から離れた x=π/2 では部分和は振幅 A に近づきます。terms を 40 以上にし、係数を 4A/(π n) の奇数次にしてください。",
+          `Even at N=${terms}, S(π/2) stands ${formatSci(Math.abs(state.atHalfPi - params.amplitude))} away from the amplitude.`,
+          "Fix: Away from the jump, at x=π/2, the partial sum approaches the amplitude A. Set terms to 40 or more, and keep the coefficients at 4A/(π n) on the odd orders.",
         );
       }
       return pass(`S(π/2) = ${formatFixed(state.atHalfPi, 6)}`);
@@ -103,7 +103,7 @@ export const fourierChecks: Array<CheckDef<FourierParams, FourierState>> = [
   {
     id: "gibbs-overshoot",
     kind: "identity",
-    title: "過衝がギブズ定数に達し、消えない",
+    title: "The overshoot reaches the Gibbs constant, and stays",
     law: "lim max S = (2/π) Si(π)",
     run: ({ params, state }) => {
       const target = params.amplitude * GIBBS_CONSTANT;
@@ -111,17 +111,17 @@ export const fourierChecks: Array<CheckDef<FourierParams, FourierState>> = [
       const overshoot = state.peakY - params.amplitude;
       if (!classical(params) || Math.round(params.terms) < 40 || gap > 0.004 * Math.max(1, Math.abs(params.amplitude)) || overshoot < 0.12 * params.amplitude) {
         return fail(
-          `最初の山は ${formatFixed(state.peakY, 5)}、ギブズ極限は ${formatFixed(target, 5)}、過衝は ${formatFixed(overshoot, 5)}。`,
-          `Fix: 過衝 peak−A = ${formatFixed(overshoot, 5)} がギブズ定数 (2/π)Si(π)−1 ≈ ${formatFixed(gibbsOvershoot, 6)} に乗っていません。terms=${Math.round(params.terms)}、sigma=${Math.round(params.sigma)}、decay=${params.decay}、harmonicMode=${Math.round(params.harmonicMode)}。terms≥40、sigma=0、decay=1、harmonicMode=0 の部分和 (4/π)Σ sin((2k+1)x)/(2k+1) にしてください。σ 因子は山を消します。`,
+          `The first crest is ${formatFixed(state.peakY, 5)}, the Gibbs limit is ${formatFixed(target, 5)}, and the overshoot is ${formatFixed(overshoot, 5)}.`,
+          `Fix: The overshoot peak−A = ${formatFixed(overshoot, 5)} has not settled on the Gibbs constant (2/π)Si(π)−1 ≈ ${formatFixed(gibbsOvershoot, 6)}. terms=${Math.round(params.terms)}, sigma=${Math.round(params.sigma)}, decay=${params.decay}, harmonicMode=${Math.round(params.harmonicMode)}. Use terms≥40, sigma=0, decay=1, and harmonicMode=0 in the partial sum (4/π)Σ sin((2k+1)x)/(2k+1). The σ factor erases the crest.`,
         );
       }
-      return pass(`山 ${formatFixed(state.peakY, 5)}、極限 ${formatFixed(target, 5)}、x=${formatFixed(state.peakX, 4)}`);
+      return pass(`crest ${formatFixed(state.peakY, 5)}, limit ${formatFixed(target, 5)}, x=${formatFixed(state.peakX, 4)}`);
     },
   },
   {
     id: "parseval-energy",
     kind: "conservation",
-    title: "係数のエネルギーがパーセバルの部分和と一致する",
+    title: "The coefficient energy matches the Parseval partial sum",
     law: "Σ b_n² → (1/π) ∫_{−π}^{π} f² dx / 1 = 2 A²",
     run: ({ params, state }) => {
       let expected = 0;
@@ -134,8 +134,8 @@ export const fourierChecks: Array<CheckDef<FourierParams, FourierState>> = [
       const full = 2 * params.amplitude * params.amplitude;
       if (err > 1e-6 || state.energy > full + 1e-6) {
         return fail(
-          `Σ b² = ${formatFixed(state.energy, 6)}、奇数次の部分和は ${formatFixed(expected, 6)}、全エネルギーは ${formatFixed(full, 4)}。`,
-          `Fix: 矩形波のパーセバル等式は Σ_{n odd} [4A/(π n)]² = 2 A² です。測定 Σ b²=${formatFixed(state.energy, 5)} は奇数次の打ち切り ${formatFixed(expected, 5)} と一致しません。harmonicMode=0、sigma=0、decay=1 に戻してください。`,
+          `Σ b² = ${formatFixed(state.energy, 6)}, the odd partial sum is ${formatFixed(expected, 6)}, and the full energy is ${formatFixed(full, 4)}.`,
+          `Fix: Parseval's identity for the square wave is Σ_{n odd} [4A/(π n)]² = 2 A². The measured Σ b²=${formatFixed(state.energy, 5)} does not match the truncated odd sum ${formatFixed(expected, 5)}. Return to harmonicMode=0, sigma=0, and decay=1.`,
         );
       }
       return pass(`Σ b² = ${formatFixed(state.energy, 6)} / ${formatFixed(full, 4)}`);
@@ -144,15 +144,15 @@ export const fourierChecks: Array<CheckDef<FourierParams, FourierState>> = [
   {
     id: "bounded",
     kind: "divergence",
-    title: "部分和が発散しない",
-    law: "|S_N| はギブズ定数のオーダーに留まる",
+    title: "The partial sum stays finite",
+    law: "|S_N| stays on the order of the Gibbs constant",
     run: ({ params, state }) => {
       const finite = state.ys.every((value) => Number.isFinite(value));
       const limit = 4 * Math.max(1, Math.abs(params.amplitude));
       if (!finite || state.maxAbs > limit) {
         return fail(
-          `max |S| = ${formatSci(state.maxAbs, 4)}。`,
-          `Fix: 部分和の最大絶対値 ${formatSci(state.maxAbs, 4)} が発散しています。decay=${params.decay} は b_n ∝ n^{−decay} の指数で、矩形波は decay=1（b_n=4/(π n)）です。decay<1 では項が減衰せず、和が板の外へ出ます。`,
+          `max |S| = ${formatSci(state.maxAbs, 4)}.`,
+          `Fix: The greatest absolute value of the partial sum, ${formatSci(state.maxAbs, 4)}, is diverging. decay=${params.decay} is the exponent in b_n ∝ n^{−decay}, and a square wave has decay=1 (b_n=4/(π n)). For decay<1 the terms do not fall, and the sum leaves the plate.`,
         );
       }
       return pass(`max |S| = ${formatFixed(state.maxAbs, 4)}`);

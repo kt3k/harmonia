@@ -1,7 +1,7 @@
 {
   "name": "harmonia",
   "version": "0.1.0",
-  "description": "数学・物理・天文の現象を、決定的に検証してインタラクティブな図譜 HTML にするハーネス",
+  "description": "A harness that checks phenomena in mathematics, physics, and astronomy deterministically, and publishes them as an interactive atlas",
   "type": "module",
   "bin": {
     "harmonia": "./dist/cli.js"

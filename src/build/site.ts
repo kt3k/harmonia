@@ -23,7 +23,7 @@ export async function buildSite(outDir = path.join(repoRoot(), "dist"), list: An
   const failed = reports.filter((report) => !report.ok);
   if (failed.length > 0) {
     const summary = failed.map((report) => `${report.specimen}: ${report.fixes[0] ?? "failed"}`).join("\n");
-    throw new Error(`検定を通らない標本は図譜に入れません。\n${summary}`);
+    throw new Error(`A specimen that fails its checks is not admitted to the atlas.\n${summary}`);
   }
   const root = repoRoot();
   const css = fs.readFileSync(path.join(root, "src/html/atlas.css"), "utf8");
@@ -83,7 +83,7 @@ function renderPlate(options: { specimen: AnySpecimen; css: string; js: string; 
     specimen: specimen.id,
   };
   return `<!DOCTYPE html>
-<html lang="ja">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -94,7 +94,7 @@ function renderPlate(options: { specimen: AnySpecimen; css: string; js: string; 
 <main id="app"></main>
 <script type="application/json" id="colophon-data">${JSON.stringify(colophon).replaceAll("<", "\\u003c")}</script>
 <script>${js}</script>
-<noscript><p>この図譜は画面上の操作で数式を動かします。JavaScript を有効にしてください。</p></noscript>
+<noscript><p>This atlas moves its equations from the controls on the page. Enable JavaScript to read it.</p></noscript>
 </body>
 </html>
 `;
@@ -121,11 +121,11 @@ function renderCard(specimen: AnySpecimen): string {
 
 function renderIndex(css: string, cards: string): string {
   return `<!DOCTYPE html>
-<html lang="ja">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Harmonia — 現象の図譜</title>
+<title>Harmonia — Atlas of phenomena</title>
 <style>${css}</style>
 </head>
 <body class="index-body">
@@ -133,15 +133,15 @@ function renderIndex(css: string, cards: string): string {
   <header class="index-mast">
     <div>
       <p class="brand">Harmonia</p>
-      <h1 class="index-title">現象の図譜</h1>
-      <p class="lede">数式から描き、保存則と対称性で検定する。景を追うと、なぜその形になるのかが段階的に開いていきます。</p>
+      <h1 class="index-title">Atlas of phenomena</h1>
+      <p class="lede">Drawn from the equations, and held to conservation and symmetry. Follow the openings, and the reason for each shape comes into view one step at a time.</p>
     </div>
     <p class="latin">Atlas phenomenorum</p>
   </header>
   <ol class="plates">
     ${cards}
   </ol>
-  <p class="index-foot">harmonia check --json · 既定の標本は検定済み · 同じ種から同じ図</p>
+  <p class="index-foot">harmonia check --json · the default specimens are verified · one seed, one plate</p>
 </div>
 </body>
 </html>

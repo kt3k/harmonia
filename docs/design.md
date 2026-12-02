@@ -1,82 +1,82 @@
-# Harmonia の設計
+# The design of Harmonia
 
-Harmonia は、数式で書ける現象を「それらしい絵」ではなく、再現できる標本として残すためのハーネスです。主出力は、ブラウザでそのまま開くインタラクティブ HTML です。同じ標本定義から、将来は動画や高解像度の静止画へ出せるように、計算と描画を分けています。
+Harmonia is a harness for keeping a phenomenon that can be written as a formula as a reproducible specimen, rather than as a picture that merely looks right. The main output is interactive HTML that opens in a browser as it stands. Computation and drawing are separate, so the same specimen can later be sent to frames of video or to a high-resolution still.
 
-## 原則
+## Principles
 
-1. **図はシミュレーションの結果だけから描く。** 形を手でそれらしく配置しない。
-2. **シミュレーションは決定的である。** パラメータとシードが同じなら、状態はビット単位で一致する。現在の三標本はシードを読まないが、レシピには必ず持たせる。
-3. **検定に落ちた標本は図譜に入れない。** `build` は `check` が pass したプレートだけを書く。
-4. **失敗は式とパラメータで返す。** `Fix:` には、破れた法則の式と、戻すべきパラメータ名が入る。
-5. **操作は理解の順に出す。** スライダーを一度に並べない。景ごとに、問い、文章、手がかり、式、触ってよいパラメータが変わる。
+1. **Draw the figure only from the simulation.** Do not arrange a shape by hand until it looks plausible.
+2. **The simulation is deterministic.** The same parameters and the same seed produce a state that matches bit for bit. The three specimens here do not read the seed, but every recipe carries one.
+3. **A specimen that fails its checks is not admitted to the atlas.** `build` writes only the plates that `check` has passed.
+4. **A failure comes back as a formula and a parameter.** A `Fix:` names the broken law and the parameter to restore.
+5. **Controls appear in the order of understanding.** Sliders are not laid out all at once. Each opening changes the question, the prose, the clue, the formula, and the parameters you may touch.
 
-## 全体の流れ
+## The path through the harness
 
 ```mermaid
 flowchart LR
-  recipe["標本レシピ<br/>式・パラメータ・シード・景・描画"]
+  recipe["Specimen recipe<br/>formula, parameters, seed, openings, drawing"]
   sim["simulate"]
   check["check --json"]
-  scene["シーングラフ"]
-  html["インタラクティブ HTML"]
-  svg["索引 SVG"]
-  later["将来: フレーム列 / ポスター"]
+  scene["Scene graph"]
+  html["Interactive HTML"]
+  svg["Index SVG"]
+  later["Later: frame sequence / poster"]
   recipe --> sim
   sim --> check
   sim --> scene
   scene --> html
   scene --> svg
   scene --> later
-  check -->|"pass のみ"| html
+  check -->|"pass only"| html
 ```
 
-## 標本レシピ
+## The specimen recipe
 
-一つの標本は次をまとめたオブジェクトです。
+One specimen is an object that gathers the following.
 
-| 部分 | 役割 | ブラウザに載るか |
+| Part | Role | Shipped to the browser |
 | --- | --- | --- |
-| `meta` | 標題、景、パラメータ仕様、プリセット、引用 | 載る |
-| `simulate(params, seed)` | 純関数。DOM も乱数も使わない | 載る |
-| `checks` | 状態とパラメータに対する不変条件 | 載せない |
-| `compose(state, params, stage, time)` | 状態をシーングラフにする | 載る |
-| `metrics` | 標箋に出す数値 | 載る |
-| `timebase` | 再生の時間範囲と速度 | 載る |
+| `meta` | Title, openings, parameter specs, presets, citation | Yes |
+| `simulate(params, seed)` | A pure function. No DOM, and no random source | Yes |
+| `checks` | Invariants on the state and the parameters | No |
+| `compose(state, params, stage, time)` | Turns a state into a scene graph | Yes |
+| `metrics` | The numbers printed on the label | Yes |
+| `timebase` | The range and speed of playback | Yes |
 
-パラメータは数だけです。角度は度、力の指数や積分器の選択も数（0 か 1）として持ち、CLI の `--set key=value` で上書きできます。
+Parameters are numbers. An angle is in degrees. A force exponent, and the choice of integrator, are numbers too (0 or 1). The CLI overrides them with `--set key=value`.
 
-景 (`Stage`) は図譜の見開き一ページです。
+An opening (`Stage`) is one spread of the atlas.
 
-- `prompt` は、その景で読者に残す問いです。
-- `prose` は平易な説明です。
-- `hint` と `law` は、開くまで隠します。式は最初から見せません。
-- `pin` は、その景に入ったときに置くパラメータです。
-- `controls` は、その景で触れるパラメータだけです。
-- `watch` は、標箋で下線を引く数値です。
-- `presets` は、法則が成り立つ点と、わざと外した点です。
-- `playback` は `growth`（点を番号順に出す）、`orbit`（物理時間）、`terms`（項数を増やす）のいずれかです。
+- `prompt` is the question that opening leaves with the reader.
+- `prose` is the plain account.
+- `hint` and `law` stay hidden until opened. The formula is not shown at the start.
+- `pin` is the parameter values applied on entering that opening.
+- `controls` are only the parameters that opening lets you touch.
+- `watch` is the numbers underlined on the label.
+- `presets` are a point where the law holds, and a point where it has been set aside.
+- `playback` is one of `growth` (reveal points in index order), `orbit` (physical time), or `terms` (increase the number of terms).
 
-既定パラメータから離れると、画面の標箋は「試行中の変種」になります。`check` が保証するのは既定のレシピであり、探索中の値ではありません。
+Leave the default parameters, and the label on the plate reads “trial variant.” `check` certifies the default recipe, not the values under exploration.
 
-## シーングラフ
+## The scene graph
 
-描画の中間表現は、世界座標の図形の列です。y は上向きです。
+The intermediate form of a drawing is a list of shapes in world coordinates. y points upward.
 
-- 点、円、折線、線分、矢印、多角形
-- 線幅は CSS ピクセル、位置と半径は世界座標
-- `sceneToSvg` が索引サムネイルと、プレート上のインタラクティブな図を描く
-- `paintScene` は同じシーンをキャンバスへ描く。静止画やフレーム出力はこちらを使う
-- どちらも同じフィット（一様スケール、余白、y 反転）を使います
+- Points, circles, polylines, segments, arrows, polygons
+- Stroke width is in CSS pixels. Position and radius are in world coordinates
+- `sceneToSvg` draws the index thumbnail and the interactive figure on the plate
+- `paintScene` draws the same scene to a canvas. Stills and frame output use this path
+- Both use the same fit: a uniform scale, a margin, and a flip of y
 
-標本の `compose` はキャンバスも SVG も知りません。HyperFrames でフレームを書くときも、時刻 `t` のシーンを同じ関数から取り、ラスタライズするだけにします。ポスター用の余白やラベルは、シーンの外（HTML または将来の組版）に置きます。シーンに文章を焼き込まないのはそのためです。
+A specimen’s `compose` knows nothing of canvas or SVG. When HyperFrames writes frames, take the scene at time `t` from the same function and rasterize it. Margins and labels for a poster belong outside the scene, in the HTML or in a later composition. That is why a scene does not have prose burned into it.
 
 ## `check --json`
 
 ```text
-harmonia check [標本] --json [--set key=value] [--seed n]
+harmonia check [specimen] --json [--set key=value] [--seed n]
 ```
 
-標準出力は次の形です。標本を省略すると三件まとめて返します。
+Standard output has the following shape. Omit the specimen and the three are returned together.
 
 ```json
 {
@@ -93,7 +93,7 @@ harmonia check [標本] --json [--set key=value] [--seed n]
         {
           "id": "golden-angle",
           "kind": "symmetry",
-          "title": "開度が黄金角である",
+          "title": "The divergence is the golden angle",
           "law": "α = π(3−√5)",
           "ok": true,
           "detail": "…"
@@ -105,65 +105,65 @@ harmonia check [標本] --json [--set key=value] [--seed n]
 }
 ```
 
-`kind` は次の五つです。
+`kind` is one of five.
 
-| kind | 見ているもの |
+| kind | What it watches |
 | --- | --- |
-| `conservation` | エネルギー、角運動量、パーセバル和のように、時間や項数で流れない量 |
-| `symmetry` | 黄金角、反射対称、Runge–Lenz、閉じた相対軌道 |
-| `accuracy` | 解析解や既知の級数との数値誤差 |
-| `divergence` | 非有限な値、衝突、板の外へ出る和 |
-| `identity` | 実装が、レシピの主張する式そのものと一致しているか |
+| `conservation` | A quantity that does not drain with time or with the number of terms, such as energy, angular momentum, or a Parseval sum |
+| `symmetry` | The golden angle, reflection symmetry, the Runge–Lenz vector, a closed relative orbit |
+| `accuracy` | Numerical error against an analytic solution or a known series |
+| `divergence` | A non-finite value, a collision, a sum that leaves the plate |
+| `identity` | Whether the implementation is the formula the recipe claims |
 
-失敗した要素には `fix` が付き、文字列は `Fix:` で始まります。トップレベルの `fixes` はそれの列です。プロセスは pass で 0、検定失敗で 1、引数の誤りで 2 を返します。
+A failed entry carries `fix`, and the string begins with `Fix:`. The top-level `fixes` is that list. The process returns 0 on a pass, 1 when a check fails, and 2 when the arguments are wrong.
 
-検定は既定パラメータに対して走ります。`--set` は「この値でも法則は成り立つか」を問うためのもので、成り立たなければ `Fix:` が既定の式へ戻す指示を書きます。テストは、正常系の pass と、パラメータを崩した fail の両方を持っています。
+Checks run against the default parameters. `--set` asks whether the law still holds at that value. If it does not, the `Fix:` tells you how to return to the default formula. The tests hold both a pass on the sound case and a failure when a parameter is broken.
 
-`build` は同じ検定を通し、落ちた標本では HTML を書きません。通ったプレートの奥付には、通った検定の id が入ります。
+`build` runs the same checks, and writes no HTML for a specimen that fails. The colophon of a plate that passes lists the ids of the checks that passed.
 
-## 段階的な理解
+## Understanding, one opening at a time
 
-プレートの右ページは、ダッシュボードではなく読み物です。
+The right-hand page of a plate is a reading, not a dashboard.
 
-1. 景の番号と、その景の見出し
-2. 問い（まだ答えない）
-3. 平易な説明
-4. 「手がかり」「式」は `details` の奥
-5. その景のプリセットと、少数の操作子
-6. 前の景 / 次の景。左右キーでも移る
+1. The number of the opening, and its heading
+2. The question, still unanswered
+3. The plain account
+4. “Clue” and the formula, inside `details`
+5. The presets for that opening, and a few controls
+6. Previous opening / next opening. The arrow keys move there too
 
-左ページは図、標箋（定量メトリクス）、再生、そして「検定済み」か「試行中」かの印です。注目する数値には下線が付きます。再生は自動では始まりません。
+The left-hand page is the figure, the label of quantitative readings, playback, and a mark that says either “verified” or “trial.” Watched numbers are underlined. Playback does not start on its own.
 
-図譜全体の体裁は、紙色の地、二重の枠、プレート番号、ラテン名、モノスペースの測定値です。色は墨、朱、緑青、金、プルシアンブルーに限っています。
+The atlas is set in a paper ground, a double rule, a plate number, a Latin name, and measurements in monospace. The colors are limited to ink, vermilion, verdigris, gilt, and Prussian blue.
 
-## ディレクトリ
+## Directories
 
 ```text
-src/cli.ts                 コマンド
-src/core/check.ts          レポートと Fix の契約
-src/core/scene.ts          シーングラフ、SVG、キャンバス
-src/core/integrate.ts      中心力の Verlet / Euler とケプラーの解析解
-src/html/mount.ts          段階的 UX のシェル
+src/cli.ts                 commands
+src/core/check.ts          the report, and the Fix contract
+src/core/scene.ts          scene graph, SVG, canvas
+src/core/integrate.ts      Verlet and Euler for a central force, and the Keplerian solution
+src/html/mount.ts          the shell of the guided reading
 src/html/atlas.css
-src/build/site.ts          検定してから HTML を書く
-src/verify/site.ts         ビルド済みページの構造検査
+src/build/site.ts          write HTML only after the checks pass
+src/verify/site.ts         structural inspection of the built pages
 src/specimens/<id>/
-  meta.ts                  文章と景
-  simulate.ts              純関数
-  checks.ts                不変条件
-  compose.ts               シーン
+  meta.ts                  prose and openings
+  simulate.ts              pure function
+  checks.ts                invariants
+  compose.ts               scene
   metrics.ts
-  index.ts                 プレートと、検定付き標本
-test/                      pass / fail / CLI / ビルド
+  index.ts                 the plate, and the specimen with its checks
+test/                      pass / fail / CLI / build
 ```
 
-ブラウザ用バンドルは `*Plate` だけを取り込みます。`checks` は Node 側に残ります。
+The browser bundle imports only the `*Plate` objects. `checks` stay on the Node side.
 
-## 三つの標本
+## The three specimens
 
-### Plate I — 黄金角の葉序
+### Plate I — Golden-angle phyllotaxis
 
-Vogel の模型です。
+Vogel’s model.
 
 ```text
 r_n = c n^β
@@ -171,42 +171,42 @@ r_n = c n^β
 α = π(3 − √5) = (3 − √5) × 180°
 ```
 
-β = 1/2 のとき、隣り合う半径がつくる環の面積 π(r_{n+1}² − r_n²) は π c² で一定です。開度が黄金角のとき、内側を除いた最近接点の番号差は連続するフィボナッチ数になります。一周の有理数倍（90°、144°、そして 137.5° = 55/144 周）では、十分多くの点で同じ射線に重なります。
+At β = 1/2, the area of the ring between neighboring radii, π(r_{n+1}² − r_n²), is the constant π c². At the golden angle, the index gaps between nearest neighbors, ignoring the core, are consecutive Fibonacci numbers. At a rational fraction of a turn (90°, 144°, and 137.5° = 55/144 of a turn), enough points fall on the same ray.
 
-検定: 座標が式と一致すること、開度が黄金角であること、等面積、角度の一意性、フィボナッチ斜列、有限性、決定性。
+Checks: coordinates match the formula, the divergence is the golden angle, equal area, uniqueness of angle, Fibonacci parastichies, finiteness, determinism.
 
-### Plate II — フーリエ級数とギブズ現象
+### Plate II — Fourier series and the Gibbs phenomenon
 
-区間 (−π, π) の矩形波（振幅 A）の古典的部分和です。
+The classical partial sum of a square wave of amplitude A on the interval (−π, π).
 
 ```text
 S_N(x) = (4A/π) Σ_{k=0}^{N−1} sin((2k+1) x) / (2k+1)
 ```
 
-x = π/2 ではライプニッツ級数になり、1 へ収束します。不連続の直前の山は (2A/π) Si(π) へ向かい、約 1.17898 A より下には降りません。Si(π) は級数で計算し、参照値 1.1789797444721675 とテストで照合しています。
+At x = π/2 this is the Leibniz series, and it converges to 1. The crest just before a jump tends to (2A/π) Si(π), and it does not descend below about 1.17898 A. Si(π) is computed from its series and checked against the reference value 1.1789797444721675.
 
-偶数次を入れると f(π − x) = f(x) が破れます。ランツォスの σ 因子 sinc(n/(N+1)) は過衝を消しますが、古典的部分和ではありません。減衰指数を 1 より小さくすると係数が落ちず、和は発散します。パーセバルの関係 Σ b_n² → 2 A² を、奇数次の部分和と比較して見ています。
+Including the even orders breaks f(π − x) = f(x). The Lanczos σ factor, sinc(n/(N+1)), removes the overshoot, and the sum is no longer the classical partial sum. A decay exponent below 1 stops the coefficients from falling, and the sum diverges. Parseval’s relation Σ b_n² → 2 A² is compared with the odd partial sum.
 
-### Plate III — 閉じた軌道と 3:2 共鳴
+### Plate III — Closed orbits and a 3:2 resonance
 
-単位質量、GM = 1、半長軸 1。近点から、逆二乗の vis-viva 速度で投げます。力は
+Unit mass, GM = 1, semi-major axis 1. The body is thrown from periapsis at the inverse-square vis-viva speed. The force is
 
 ```text
 a = −GM r / |r|^{α+1}
 H = |v|²/2 − GM / ((α−1) r^{α−1})
 ```
 
-速度 Verlet では H と角運動量 L = x v_y − y v_x が保たれます。Runge–Lenz ベクトル A = (v × L) / GM − r̂ が保存するのは α = 2 のときだけで、そのとき軌道はケプラー周期 T = 2π √(a³/GM) で閉じ、解析的な楕円
+Velocity Verlet preserves H and the angular momentum L = x v_y − y v_x. The Runge–Lenz vector A = (v × L) / GM − r̂ is conserved only at α = 2. Then the orbit closes on the Keplerian period T = 2π √(a³/GM), and it agrees with the analytic ellipse
 
 ```text
 x = a (cos E − e),  y = a √(1−e²) sin E
 ```
 
-と一致します。α ≠ 2 では H と L は残り、A と閉軌道性だけが落ちます。陽的 Euler は H 自体を流します。刻みを粗くすると、解析楕円との RMS が許容を超えます。
+At α ≠ 2, H and L remain, and only A and closure fail. Explicit Euler drains H itself. A coarse step pushes the RMS against the analytic ellipse past the tolerance.
 
-共鳴の側は、二つの円軌道を解析的に置きます。n₁ : n₂ = 3 : 2 なら a₂ / a₁ = (3/2)^{2/3} で、σ = 2λ₁ − 3λ₂ は定数です。外側の半径を (1+δ) 倍すると σ は循環し、相対軌道 r₂ − r₁ は一周期で閉じません。
+On the resonance side, two circular orbits are placed analytically. For n₁ : n₂ = 3 : 2, a₂ / a₁ = (3/2)^{2/3}, and σ = 2λ₁ − 3λ₂ is constant. Scale the outer radius by (1+δ) and σ circulates, so the relative orbit r₂ − r₁ does not close over one superperiod.
 
-## エージェントのループ
+## The agent loop
 
 ```text
 harmonia check --json
@@ -214,20 +214,20 @@ harmonia build --out dist
 harmonia verify --json
 ```
 
-`verify` は、各 HTML が外部のスクリプトやスタイルや URL を読まず、奥付が `ok: true` で、索引が標本へのリンクとシミュレーション由来の SVG を持っていることを見ます。目視は、ビルド済みの `dist/index.html` をブラウザで開いて行います。`serve` は静的ファイルを配るだけです。
+`verify` checks that each HTML page loads no external script, stylesheet, or URL, that the colophon has `ok: true`, and that the index links to the specimens and carries SVG drawn from the simulation. Looking at the plates is done by opening the built `dist/index.html` in a browser. `serve` only delivers static files.
 
-## 標本を追加する
+## Adding a specimen
 
-1. `src/specimens/<id>/` に `meta`、`simulate`、`checks`、`compose`、`metrics`、`index` を置く。
-2. `simulate` は同じ引数で同じ JSON になること。`Math.random` と `Date.now` は使わない。
-3. 検定は pass する既定と、パラメータを崩した fail を両方書く。失敗の `fix` は `Fix:` で始め、式とパラメータ名を入れる。
-4. `src/specimens/registry.ts` と `src/build/site.ts` のエクスポート名に登録する。
-5. `npm test` と `npm run build` が通ること。`build` は検定が落ちると停止する。
+1. Place `meta`, `simulate`, `checks`, `compose`, `metrics`, and `index` under `src/specimens/<id>/`.
+2. `simulate` must return the same JSON for the same arguments. Do not use `Math.random` or `Date.now`.
+3. Write both a default that passes and a broken parameter that fails. Begin the failure’s `fix` with `Fix:`, and include the formula and the parameter name.
+4. Register it in `src/specimens/registry.ts` and in the export names of `src/build/site.ts`.
+5. `npm test` and `npm run build` must pass. `build` stops when a check fails.
 
-描き方を変えるときは `compose` だけを変えます。検定は状態を見るので、色や余白では落ちません。法則を変えるときは `simulate` と `checks` を一緒に変えます。
+Change the drawing by changing only `compose`. The checks look at the state, so color and margin do not fail them. Change a law by changing `simulate` and `checks` together.
 
-## まだやらないこと
+## Not yet
 
-- HyperFrames へのフレーム書き出しと、印刷用ポスターの組版。シーングラフと `time` が、その入口です。
-- 標本ごとの乱数。必要になったとき、シードから mulberry32 のような決定的生成器を `core` に足します。
-- リモートのフォントや数式レンダラ。プレートはファイル単体で開きます。
+- Frame export to HyperFrames, and composition of a poster for print. The scene graph and `time` are the entrance to both.
+- A random source per specimen. When one is needed, add a deterministic generator such as mulberry32, fed by the seed, under `core`.
+- Remote fonts, or a renderer for mathematics. A plate opens as a single file.

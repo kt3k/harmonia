@@ -15,23 +15,23 @@ export const phyllotaxisChecks: Array<CheckDef<PhyllotaxisParams, PhyllotaxisSta
   {
     id: "determinism",
     kind: "identity",
-    title: "同じ種から同じ点列が出る",
-    law: "simulate(params, seed) は純粋関数",
+    title: "The same seed yields the same points",
+    law: "simulate(params, seed) is a pure function",
     run: ({ params, seed, state, simulate }) => {
       const again = simulate(params, seed);
       const same = JSON.stringify(state.points) === JSON.stringify(again.points);
       return same
-        ? pass(`seed=${seed} で ${state.points.length} 点は再実行と一致`)
+        ? pass(`seed=${seed} reproduces all ${state.points.length} points`)
         : fail(
-            "同じパラメータと種で点列が一致しません。",
-            "Fix: 葉序の点列に乱数や時計を入れないでください。θ_n = n α、r_n = c n^β は種にも時刻にも依りません。",
+            "The same parameters and seed do not reproduce the points.",
+            "Fix: Do not put a random source or a clock into the phyllotactic sequence. θ_n = n α and r_n = c n^β depend on neither the seed nor the time.",
           );
     },
   },
   {
     id: "radial-identity",
     kind: "identity",
-    title: "座標が半径則と一致する",
+    title: "The coordinates follow the radial law",
     law: "r_n = c n^β,  (x, y) = r (cos θ, sin θ)",
     run: ({ params, state }) => {
       let worst = 0;
@@ -50,15 +50,15 @@ export const phyllotaxisChecks: Array<CheckDef<PhyllotaxisParams, PhyllotaxisSta
       return worst < 1e-9
         ? pass(`max |Δr| = ${formatSci(worst, 2)}`)
         : fail(
-            `点 ${worstI} の位置が r = c n^β から ${formatSci(worst)} ずれています。`,
-            `Fix: 点 ${worstI} は r = scale · n^radialExponent = ${params.scale} · ${worstI}^${params.radialExponent} に置いてください。測定誤差は ${formatSci(worst)} です。`,
+            `Point ${worstI} sits ${formatSci(worst)} off r = c n^β.`,
+            `Fix: Place point ${worstI} at r = scale · n^radialExponent = ${params.scale} · ${worstI}^${params.radialExponent}. The measured error is ${formatSci(worst)}.`,
           );
     },
   },
   {
     id: "golden-angle",
     kind: "symmetry",
-    title: "開度が黄金角である",
+    title: "The divergence is the golden angle",
     law: "α = π(3−√5)",
     run: ({ state }) => {
       const step = state.points[1]?.theta ?? Number.NaN;
@@ -66,74 +66,74 @@ export const phyllotaxisChecks: Array<CheckDef<PhyllotaxisParams, PhyllotaxisSta
       return err < 1e-8
         ? pass(`θ_1 = ${formatSci(step, 6)} rad`)
         : fail(
-            `隣接点の角度は ${formatSci(step, 6)} rad で、黄金角 π(3−√5) ≈ ${formatSci(GOLDEN_ANGLE, 6)} ではありません。`,
-            `Fix: angleDeg を (3−√5)×180 ≈ ${goldenDeg} にしてください。いまの開度は一周の有理比に近いか、黄金角から外れています。θ_n = n π(3−√5) が葉序の開度です。`,
+            `The step between neighbors is ${formatSci(step, 6)} rad, not the golden angle π(3−√5) ≈ ${formatSci(GOLDEN_ANGLE, 6)}.`,
+            `Fix: Set angleDeg to (3−√5)×180 ≈ ${goldenDeg}. The present divergence is either close to a rational part of a turn, or simply off the golden angle. The phyllotactic divergence is θ_n = n π(3−√5).`,
           );
     },
   },
   {
     id: "equal-area",
     kind: "identity",
-    title: "各点が同じ面積を占める",
+    title: "Each point claims the same area",
     law: "π(r_{n+1}² − r_n²) = π c²",
     run: ({ params, state }) => {
       return state.areaVariation < 1e-6
-        ? pass(`環面積の相対ばらつき ${formatSci(state.areaVariation, 2)}`)
+        ? pass(`relative scatter of the ring areas ${formatSci(state.areaVariation, 2)}`)
         : fail(
-            `環面積の相対ばらつきが ${formatSci(state.areaVariation, 3)} です。`,
-            `Fix: radialExponent=${params.radialExponent} では π(r_{n+1}²−r_n²) が一定ではありません。radialExponent=1/2 とすると r_n=c√n で、差は π c²（c=scale=${params.scale}）になります。`,
+            `The relative scatter of the ring areas is ${formatSci(state.areaVariation, 3)}.`,
+            `Fix: At radialExponent=${params.radialExponent}, π(r_{n+1}²−r_n²) is not constant. With radialExponent=1/2, r_n=c√n and the difference is π c² (c=scale=${params.scale}).`,
           );
     },
   },
   {
     id: "angular-uniqueness",
     kind: "divergence",
-    title: "点が同じ射線に重ならない",
-    law: "nα mod 2π は n ごとに異なる",
+    title: "Points do not share a ray",
+    law: "nα mod 2π is distinct for each n",
     run: ({ params, state }) => {
       return state.collisionFraction < 0.02
-        ? pass(`重なり率 ${(state.collisionFraction * 100).toFixed(2)}%`)
+        ? pass(`overlap ${(state.collisionFraction * 100).toFixed(2)}%`)
         : fail(
-            `点の ${(state.collisionFraction * 100).toFixed(1)}% が、他の点と同じ角度に載っています。`,
-            `Fix: angleDeg=${params.angleDeg} は円周の有理比に近く、点列が数本の腕に潰れます。angleDeg=(3−√5)×180≈${goldenDeg}（黄金角 π(3−√5)）に戻してください。`,
+            `${(state.collisionFraction * 100).toFixed(1)}% of the points lie on the same angle as another.`,
+            `Fix: angleDeg=${params.angleDeg} is close to a rational part of the circle, so the sequence collapses onto a few arms. Return angleDeg to (3−√5)×180≈${goldenDeg}, the golden angle π(3−√5).`,
           );
     },
   },
   {
     id: "fibonacci-parastichy",
     kind: "symmetry",
-    title: "斜列が連続するフィボナッチ数である",
-    law: "最近接点の番号差 ∈ {F_k, F_{k+1}}",
+    title: "The parastichies are consecutive Fibonacci numbers",
+    law: "nearest-neighbor index gaps ∈ {F_k, F_{k+1}}",
     run: ({ params, state }) => {
       if (params.count < 180) {
         return fail(
-          `count=${Math.round(params.count)} では斜列を安定して数えられません。`,
-          "Fix: count を 200 以上にしてください。斜列数は黄金角 α=π(3−√5) と r_n=c√n の下で、連続するフィボナッチ数になります。",
+          `count=${Math.round(params.count)} is too small for a stable parastichy count.`,
+          "Fix: Set count to at least 200. Under the golden angle α=π(3−√5) and r_n=c√n, the parastichy numbers are consecutive Fibonacci numbers.",
         );
       }
       if (familiesAreConsecutiveFibonacci(state.families)) {
-        return pass(`斜列 ${state.families.join(" · ")}`);
+        return pass(`parastichies ${state.families.join(" · ")}`);
       }
-      const shown = state.families.length > 0 ? state.families.join(", ") : "（検出できず）";
+      const shown = state.families.length > 0 ? state.families.join(", ") : "none found";
       return fail(
-        `最近接点の番号差は [${shown}] で、連続するフィボナッチ数ではありません。`,
-        `Fix: 斜列が F_k と F_{k+1} になるのは黄金角だけです。angleDeg=(3−√5)×180≈${goldenDeg}、radialExponent=1/2、count≥200 にしてください。いまの開度は angleDeg=${params.angleDeg} です。`,
+        `The nearest-neighbor index gaps are [${shown}], not consecutive Fibonacci numbers.`,
+        `Fix: Only the golden angle makes the parastichies F_k and F_{k+1}. Set angleDeg=(3−√5)×180≈${goldenDeg}, radialExponent=1/2, and count≥200. The present divergence is angleDeg=${params.angleDeg}.`,
       );
     },
   },
   {
     id: "finite",
     kind: "divergence",
-    title: "座標が有限である",
-    law: "すべての点で x, y, r が有限",
+    title: "The coordinates are finite",
+    law: "x, y, and r are finite at every point",
     run: ({ state }) => {
       const bad = state.points.some((point) => !Number.isFinite(point.x) || !Number.isFinite(point.y) || !Number.isFinite(point.r));
       return bad
         ? fail(
-            "非有限の座標があります。",
-            "Fix: r_n = scale · n^radialExponent が発散しています。radialExponent を 1/2、scale を正の有限値に戻してください。",
+            "A coordinate is not finite.",
+            "Fix: r_n = scale · n^radialExponent has diverged. Return radialExponent to 1/2 and scale to a positive finite value.",
           )
-        : pass(`${state.points.length} 点は有限`);
+        : pass(`${state.points.length} points are finite`);
     },
   },
 ];

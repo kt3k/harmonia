@@ -11,7 +11,7 @@ const defaults = defaultsFrom(fourierMeta.params) as FourierParams;
 function timebase(params: FourierParams, stage: Stage): Timebase | null {
   if (stage.playback !== "terms") return null;
   const max = Math.max(1, Math.round(params.terms));
-  return { max, speed: Math.max(4, max / 6), label: "項" };
+  return { max, speed: Math.max(4, max / 6), label: "Terms" };
 }
 
 export const fourierPlate = {

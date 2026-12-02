@@ -160,7 +160,7 @@ export function mount(root: HTMLElement, plate: MountedPlate, colophon: Colophon
     prev.disabled = stageIndex === 0;
     next.disabled = stageIndex === plate.meta.stages.length - 1;
     caption.textContent = stage.caption;
-    const aspect = stage.figure?.view === "pair" ? "pair" : plate.id === "fourier" ? "wide" : "square";
+    const aspect = stage.figure?.view === "pair" ? "pair" : stage.figure?.view === "wide" || plate.id === "fourier" ? "wide" : "square";
     frame.dataset.aspect = aspect;
   }
 
@@ -269,6 +269,8 @@ export function mount(root: HTMLElement, plate: MountedPlate, colophon: Colophon
     insetHost.hidden = !hasInset;
     if (figure.inset) paintSvg(insetHost, figure.inset, 10, "#f7f3ea");
     mainHost.querySelector("svg")?.setAttribute("aria-label", figure.caption);
+    const insetLabel = root.querySelector(".inset-label");
+    if (insetLabel) insetLabel.textContent = figure.insetLabel ?? "Coefficients";
     renderMetrics(plate.metrics(state, frameParams), stage);
     renderSeal();
     renderPresetsPressed(stage);

@@ -21,6 +21,15 @@ test("specimen implementations do not call Math.random", () => {
     "src/specimens/phyllotaxis/simulate.ts",
     "src/specimens/fourier/simulate.ts",
     "src/specimens/resonance/simulate.ts",
+    "src/specimens/lissajous/simulate.ts",
+    "src/specimens/chladni/simulate.ts",
+    "src/specimens/wallpaper/simulate.ts",
+    "src/specimens/pendulum/simulate.ts",
+    "src/specimens/twoslit/simulate.ts",
+    "src/specimens/logistic/simulate.ts",
+    "src/specimens/epicycloid/simulate.ts",
+    "src/specimens/analemma/simulate.ts",
+    "src/specimens/kepler/simulate.ts",
   ];
   for (const file of files) {
     const source = readFileSync(file, "utf8");

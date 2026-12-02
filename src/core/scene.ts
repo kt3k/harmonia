@@ -89,6 +89,8 @@ export type Scene = {
 export type PlateFigure = {
   main: Scene;
   inset?: Scene;
+  /** Small label above the inset. The Fourier plate uses “Coefficients”. */
+  insetLabel?: string;
   caption: string;
 };
 

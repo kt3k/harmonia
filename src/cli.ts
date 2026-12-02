@@ -29,7 +29,7 @@ const help = `Harmonia — an atlas of phenomena
   harmonia serve [--out dist] [--port 4173]
   harmonia list
 
-The default specimens are phyllotaxis, fourier, and resonance.
+The atlas is phyllotaxis, fourier, resonance, lissajous, chladni, wallpaper, pendulum, twoslit, logistic, epicycloid, analemma, and kepler.
 check tests conservation, symmetry, numerical error, and divergence.
 A failed law returns a Fix: and exits 1. Quality warnings stay in the report and do not fail the law.
 verify exits 1 when the built pages are unsound or an unwaived quality warning remains.

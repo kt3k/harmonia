@@ -14,7 +14,7 @@ function run(args: string[]): { status: number | null; stdout: string; stderr: s
   return { status: result.status, stdout: result.stdout, stderr: result.stderr };
 }
 
-test("check --json passes all three specimens", () => {
+test("check --json passes every plate in the atlas", () => {
   const result = run(["check", "--json"]);
   assert.equal(result.status, 0, result.stderr);
   const report = JSON.parse(result.stdout) as {
@@ -28,7 +28,20 @@ test("check --json passes all three specimens", () => {
   assert.equal(report.design.warnings.length, 0);
   assert.deepEqual(
     report.results.map((item) => item.specimen),
-    ["phyllotaxis", "fourier", "resonance"],
+    [
+      "phyllotaxis",
+      "fourier",
+      "resonance",
+      "lissajous",
+      "chladni",
+      "wallpaper",
+      "pendulum",
+      "twoslit",
+      "logistic",
+      "epicycloid",
+      "analemma",
+      "kepler",
+    ],
   );
   assert.ok(report.results.every((item) => item.ok && item.qualityOk && item.fixes.length === 0 && item.warnings.length === 0));
 });
@@ -49,6 +62,6 @@ test("built HTML is self-contained, and the index figures come from the simulati
     assert.equal(report.ok, true, report.problems.join("\n"));
     assert.equal(report.qualityOk, true);
     assert.equal(report.warnings.length, 0);
-    assert.equal(report.pages.length, 4);
+    assert.equal(report.pages.length, 13);
   });
 });

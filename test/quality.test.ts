@@ -285,7 +285,20 @@ test("review sheets cover the desktop frame, the 360px column, the trial, and th
   assert.equal(measurements.qualityOk, true);
   assert.deepEqual(
     measurements.specimens.map((item) => item.id),
-    ["phyllotaxis", "fourier", "resonance"],
+    [
+      "phyllotaxis",
+      "fourier",
+      "resonance",
+      "lissajous",
+      "chladni",
+      "wallpaper",
+      "pendulum",
+      "twoslit",
+      "logistic",
+      "epicycloid",
+      "analemma",
+      "kepler",
+    ],
   );
   assert.ok(measurements.specimens.every((item) => item.stages.length >= 3));
 });

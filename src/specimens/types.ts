@@ -52,8 +52,8 @@ export type Stage = {
   figure?: {
     guides?: boolean;
     gibbs?: boolean;
-    /** orbit: one body. pair: inertial view beside the relative curve. */
-    view?: "orbit" | "pair";
+    /** orbit: one body. pair: inertial view beside the relative curve. wide: a short wide plate. */
+    view?: "orbit" | "pair" | "wide";
   };
 };
 

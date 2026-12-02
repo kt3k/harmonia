@@ -11,6 +11,15 @@ const plateExport: Record<string, string> = {
   phyllotaxis: "phyllotaxisPlate",
   fourier: "fourierPlate",
   resonance: "resonancePlate",
+  lissajous: "lissajousPlate",
+  chladni: "chladniPlate",
+  wallpaper: "wallpaperPlate",
+  pendulum: "pendulumPlate",
+  twoslit: "twoslitPlate",
+  logistic: "logisticPlate",
+  epicycloid: "epicycloidPlate",
+  analemma: "analemmaPlate",
+  kepler: "keplerPlate",
 };
 
 export type BuildResult = {

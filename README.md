@@ -13,6 +13,15 @@ The original sketch is [mathematical-phenomena-atlas](https://github.com/kt3k/id
 | I | Golden-angle phyllotaxis | Divergence π(3−√5) and r = c√n. The parastichies are neighboring Fibonacci numbers |
 | II | Fourier series and the Gibbs phenomenon | The odd partial sum. The overshoot at a jump remains (2/π)Si(π), and further terms do not remove it |
 | III | Closed orbits and resonance | Only the inverse-square law conserves the Runge–Lenz vector and closes the orbit. At 3:2, σ = 2λ₁−3λ₂ stands still |
+| IV | Lissajous figures | A rational frequency ratio closes. The golden ratio fills the rectangle. A right-angle phase is a mirror |
+| V | Chladni nodal figures | Straight nodes of one mode, bent by an equal mix of the twin mode that shares the pitch π²(m²+n²) |
+| VI | Wallpaper symmetry | p4m, p6m, and p3. A turn tiles the plane only when 2 cos θ is an integer |
+| VII | The pendulum separatrix | Libration, the separatrix, and rotation. The period is 4 K(sin(θmax/2)) |
+| VIII | Two-slit interference | Fringe spacing λL/d, the single-slit envelope, and a phase that slides the pattern |
+| IX | Period doubling | The logistic map. Period 2 is exact on 3 < r < 1+√6, and then the cascade runs on |
+| X | Epicycloids | Cardioid, nephroid, deltoid, and astroid. A rim curve of integer type has length 8(a±b) |
+| XI | The solar analemma | Tilt sets the solstices at ±ε. Eccentricity and tilt together make the equation of time |
+| XII | Kepler's equal areas | Equal times, equal areas, for any central force. Vis-viva belongs to the inverse square |
 
 ## Use
 

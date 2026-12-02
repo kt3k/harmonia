@@ -5,7 +5,7 @@ Harmonia is a harness for keeping a phenomenon that can be written as a formula 
 ## Principles
 
 1. **Draw the figure only from the simulation.** Do not arrange a shape by hand until it looks plausible.
-2. **The simulation is deterministic.** The same parameters and the same seed produce a state that matches bit for bit. The three specimens here do not read the seed, but every recipe carries one.
+2. **The simulation is deterministic.** The same parameters and the same seed produce a state that matches bit for bit. The specimens do not read the seed, but every recipe carries one.
 3. **A specimen that fails its checks is not admitted to the atlas.** `build` writes only the plates that `check` has passed.
 4. **A failure comes back as a formula and a parameter.** A `Fix:` names the broken law and the parameter to restore.
 5. **Controls appear in the order of understanding.** Sliders are not laid out all at once. Each opening changes the question, the prose, the clue, the formula, and the parameters you may touch.
@@ -76,7 +76,7 @@ A specimen’s `compose` knows nothing of canvas or SVG. When HyperFrames writes
 harmonia check [specimen] --json [--set key=value] [--seed n]
 ```
 
-Standard output has the following shape. Omit the specimen and the three are returned together.
+Standard output has the following shape. Omit the specimen and every plate is returned together.
 
 ```json
 {
@@ -159,7 +159,7 @@ test/                      pass / fail / CLI / build
 
 The browser bundle imports only the `*Plate` objects. `checks` stay on the Node side.
 
-## The three specimens
+## The twelve plates
 
 ### Plate I — Golden-angle phyllotaxis
 
@@ -205,6 +205,80 @@ x = a (cos E − e),  y = a √(1−e²) sin E
 At α ≠ 2, H and L remain, and only A and closure fail. Explicit Euler drains H itself. A coarse step pushes the RMS against the analytic ellipse past the tolerance.
 
 On the resonance side, two circular orbits are placed analytically. For n₁ : n₂ = 3 : 2, a₂ / a₁ = (3/2)^{2/3}, and σ = 2λ₁ − 3λ₂ is constant. Scale the outer radius by (1+δ) and σ circulates, so the relative orbit r₂ − r₁ does not close over one superperiod.
+
+### Plate IV — Lissajous figures
+
+```text
+x = A e^{−γt} sin(ωx t + δ)
+y = A e^{−γt} sin(ωy t)
+```
+
+With γ = 0 and ωx : ωy a ratio of integers, the curve closes at t = 2π, each oscillator keeps (x/A)² + (v/(Aω))² = 1, and a phase of 90° reflects the figure. The golden ratio ωy/ωx = (1+√5)/2 does not close. The crossings of the two axes count 2 ωx and 2 ωy.
+
+### Plate V — Chladni nodal figures
+
+On the unit square the simply supported modes are sin(mπx) sin(nπy), with eigenvalue π²(m²+n²). The swapped indices share that eigenvalue, so
+
+```text
+u = sin(mπx) sin(nπy) + α sin(nπx) sin(mπy)
+```
+
+is still one pure tone. At α = ±1 the plate mirrors across y = x. A finite-difference residual of ∇²u + λu catches a foreign mode. For m ≠ n the pair has ∫u² = (1+α²)/4.
+
+### Plate VI — Wallpaper symmetry
+
+p4m turns by 90° and reflects, p6m turns by 60° and reflects, and p3 turns by 120° and does not. The crystallographic restriction is 2 cos θ ∈ ℤ, so a few degrees added to the turn both miss a full circle and miss the copies. The point set is checked by rotating and reflecting the central cell onto itself, and by a lattice step.
+
+### Plate VII — The pendulum separatrix
+
+```text
+θ'' = −sin θ
+E = ½ θ̇² − cos θ
+```
+
+Libration has period T = 4 K(sin(θmax/2)), with K from the arithmetic-geometric mean. The separatrix is E = 1, or θ̇ = ±2 cos(θ/2). Above it the mass rotates. The small-angle law θ'' = −θ conserves a different energy, and explicit Euler drains E.
+
+### Plate VIII — Two-slit interference
+
+With s = x/(λL),
+
+```text
+I(s) = cos²(π d s + φ/2) sinc²(π a s)
+```
+
+Bright fringes of the geometric law sit at s = m/d and carry intensity sinc²(π a m / d). Dark fringes sit at half-integers. The envelope is zero at s = m/a. A relative phase slides the pattern and breaks I(s) = I(−s). The spacing remains 1/d only when the path coefficient is 1.
+
+### Plate IX — Period doubling
+
+```text
+x ↦ r x (1 − x)
+```
+
+The fixed point x* = 1 − 1/r repels once |2 − r| > 1. The period-2 points
+
+```text
+(r + 1 ± √((r + 1)(r − 3))) / (2r)
+```
+
+attract on 3 < r < 1 + √6, and the multiplier is −1 at the right-hand end. The Lyapunov exponent on that cycle is negative. For r > 4 the orbit leaves (0, 1).
+
+### Plate X — Epicycloids
+
+A circle of radius b rolling on a circle of radius a, pen at distance d from the moving center. On the rim (d = b) with a/b an integer k and no slip, the curve has k cusps on the fixed circle and length 8(a+b) outside or 8(a−b) inside. The cardioid, nephroid, deltoid, and astroid are the cases k = 1, 2, 3, 4. Slip, or a pen off the rim, gives up the cusps and the length.
+
+### Plate XI — The solar analemma
+
+Declination δ = arcsin(sin ε sin λ) attains ±ε at the solstices. The equation of time splits exactly as
+
+```text
+E = (L − λ) + (λ − α)
+```
+
+the equation of center plus the obliquity. The true anomaly comes from M = E − e sin E. For the Earth's ε, e, and longitude of perihelion, E runs from about −14 minutes to about +16.
+
+### Plate XII — Kepler's equal areas
+
+Eight equal times on the orbit are compared. For any central force, dA/dt = L/2. On the inverse-square ellipse of semi-major axis 1 the common area is π √(1−e²)/8, and the speed is the vis-viva speed v² = GM(2/r − 1/a). A sideways acceleration breaks L and the areas. A different exponent keeps the areas and loses vis-viva. Explicit Euler keeps neither.
 
 ## The agent loop
 

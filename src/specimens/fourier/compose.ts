@@ -1,4 +1,5 @@
 import { GIBBS_CONSTANT } from "../../core/numbers.js";
+import { cornerLabel, plateFrame } from "../../core/labels.js";
 import { gilt, ink, mist, oxide, prussian } from "../../core/palette.js";
 import type { PlateFigure, Scene, SceneItem } from "../../core/scene.js";
 import type { Stage } from "../types.js";
@@ -13,17 +14,26 @@ export function composeFourier(
   const amp = Math.max(Math.abs(params.amplitude), 0.25);
   const yExtent = Math.min(7, Math.max(1.85 * amp, state.maxAbs * 1.08));
   const items: SceneItem[] = [];
-  for (const y of [-amp, 0, amp]) {
+  items.push({
+    op: "line",
+    x1: -Math.PI,
+    y1: 0,
+    x2: Math.PI,
+    y2: 0,
+    stroke: mist,
+    width: 1.1,
+  });
+  for (const y of [-amp, amp]) {
     items.push({
       op: "line",
       x1: -Math.PI,
       y1: y,
       x2: Math.PI,
       y2: y,
-      stroke: y === 0 ? mist : ink,
-      width: y === 0 ? 1 : 0.8,
-      opacity: y === 0 ? 0.9 : 0.35,
-      dash: y === 0 ? undefined : [2, 4],
+      stroke: ink,
+      width: 0.9,
+      dash: [2, 5],
+      opacity: 0.55,
     });
   }
   if (stage.figure?.gibbs) {
@@ -36,9 +46,8 @@ export function composeFourier(
         x2: Math.PI,
         y2: y,
         stroke: gilt,
-        width: 1.15,
+        width: 1.25,
         dash: [5, 4],
-        opacity: 0.95,
       });
     }
   }
@@ -50,7 +59,7 @@ export function composeFourier(
     if (x === undefined || y === undefined) continue;
     curve.push([x, y]);
   }
-  items.push({ op: "polyline", points: curve, stroke: prussian, width: 1.7 });
+  items.push({ op: "polyline", points: curve, stroke: prussian, width: 2.3 });
   items.push({
     op: "circle",
     x: state.peakX,
@@ -64,15 +73,21 @@ export function composeFourier(
     y: -state.peakY,
     r: 0.045 * amp,
     fill: oxide,
-    opacity: 0.85,
   });
+  const bounds = { xMin: -Math.PI - 0.25, xMax: Math.PI + 0.25, yMin: -yExtent, yMax: yExtent };
+  const frame = plateFrame("fourier");
   const main: Scene = {
-    bounds: { xMin: -Math.PI - 0.25, xMax: Math.PI + 0.25, yMin: -yExtent, yMax: yExtent },
+    bounds,
     items,
+    labels: [
+      cornerLabel(bounds, frame, "partial sum", "sw"),
+      cornerLabel(bounds, frame, "square wave", "ne"),
+    ],
   };
   return {
     main,
     inset: stage.id === "one" ? undefined : coefficientInset(state),
+    insetLabel: "Coefficients",
     caption: stage.caption,
   };
 }
@@ -88,8 +103,8 @@ function stepWave(amplitude: number): SceneItem {
       [Math.PI, a],
     ],
     stroke: oxide,
-    width: 1.05,
-    opacity: 0.55,
+    width: 1.35,
+    dash: [7, 4],
   };
 }
 
@@ -105,7 +120,7 @@ function coefficientInset(state: FourierState): Scene {
       x2: highest + 1,
       y2: 0,
       stroke: mist,
-      width: 1,
+      width: 1.1,
     },
   ];
   for (let i = 0; i < state.harmonics.length; i++) {
@@ -119,7 +134,7 @@ function coefficientInset(state: FourierState): Scene {
       x2: n,
       y2: b,
       stroke: n % 2 === 0 ? oxide : prussian,
-      width: state.harmonics.length > 48 ? 1.4 : 2.4,
+      width: state.harmonics.length > 48 ? 1.6 : 2.6,
     });
   }
   return {

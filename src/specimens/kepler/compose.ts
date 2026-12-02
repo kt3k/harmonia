@@ -1,3 +1,4 @@
+import { cornerLabel, plateFrame } from "../../core/labels.js";
 import { gilt, oxide, paper, prussian, verdant } from "../../core/palette.js";
 import { boundsFromPoints, type PlateFigure, type SceneItem } from "../../core/scene.js";
 import type { Stage } from "../types.js";
@@ -33,7 +34,7 @@ export function composeKepler(
         op: "polygon",
         points: polygon,
         fill,
-        opacity: s === active ? 0.85 : 0.66,
+        opacity: s === active ? 1 : 0.78,
       });
     }
   }
@@ -42,20 +43,26 @@ export function composeKepler(
       op: "polyline",
       points: samples.map((sample) => [sample.x, sample.y]),
       stroke: verdant,
-      width: 1.8,
+      width: 2.2,
     });
   }
   items.push({ op: "circle", x: 0, y: 0, r: 0.045, fill: gilt });
   if (here) {
-    items.push({ op: "line", x1: 0, y1: 0, x2: here.x, y2: here.y, stroke: gilt, width: 1.2, opacity: 0.9 });
+    items.push({ op: "line", x1: 0, y1: 0, x2: here.x, y2: here.y, stroke: gilt, width: 1.55 });
     items.push({ op: "circle", x: here.x, y: here.y, r: 0.05, fill: oxide });
     items.push({ op: "circle", x: here.x, y: here.y, r: 0.022, fill: paper });
   }
   const cloud = samples.map((sample) => ({ x: sample.x, y: sample.y }));
   if (cloud.length === 0) cloud.push({ x: 0, y: 0 }, { x: 1, y: 0 });
+  const bounds = boundsFromPoints(cloud, 0.2);
+  const frame = plateFrame("kepler");
   void stage;
   return {
-    main: { bounds: boundsFromPoints(cloud, 0.16), items },
+    main: {
+      bounds,
+      items,
+      labels: [cornerLabel(bounds, frame, "equal areas", "sw")],
+    },
     caption: stage.caption,
   };
 }

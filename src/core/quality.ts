@@ -1035,7 +1035,7 @@ function intersectionArea(a: Box, b: Box): number {
 export function frameSize(specimenId: string, stage: { figure?: { view?: string } }): { width: number; height: number } {
   const width = QUALITY.figureWidth;
   if (stage.figure?.view === "pair") return { width, height: Math.round((width * 9.2) / 16) };
-  if (specimenId === "fourier") return { width, height: Math.round((width * 10.5) / 16) };
+  if (stage.figure?.view === "wide" || specimenId === "fourier") return { width, height: Math.round((width * 10.5) / 16) };
   return { width, height: width };
 }
 

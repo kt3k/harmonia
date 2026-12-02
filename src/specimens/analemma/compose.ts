@@ -1,3 +1,4 @@
+import { cornerLabel, plateFrame } from "../../core/labels.js";
 import { gilt, ink, mist, oxide, prussian, verdant } from "../../core/palette.js";
 import { boundsFromPoints, type PlateFigure, type SceneItem } from "../../core/scene.js";
 import type { Stage } from "../types.js";
@@ -19,11 +20,11 @@ export function composeAnalemma(
   items.push({ op: "line", x1: -1.15, y1: 0, x2: 1.15, y2: 0, stroke: mist, width: 1 });
   const eps = params.obliquityDeg;
   items.push(
-    { op: "line", x1: -1.15, y1: Y(eps), x2: 1.15, y2: Y(eps), stroke: gilt, width: 1, dash: [5, 4], opacity: 0.9 },
-    { op: "line", x1: -1.15, y1: Y(-eps), x2: 1.15, y2: Y(-eps), stroke: gilt, width: 1, dash: [5, 4], opacity: 0.9 },
+    { op: "line", x1: -1.15, y1: Y(eps), x2: 1.15, y2: Y(eps), stroke: gilt, width: 1.2, dash: [6, 4] },
+    { op: "line", x1: -1.15, y1: Y(-eps), x2: 1.15, y2: Y(-eps), stroke: gilt, width: 1.2, dash: [6, 4] },
   );
   const curve = state.days.map((day) => [X(day.eot), Y(day.declination)] as [number, number]);
-  items.push({ op: "polyline", points: curve, stroke: prussian, width: 1.8 });
+  items.push({ op: "polyline", points: curve, stroke: prussian, width: 2.3 });
   for (const month of MONTHS) {
     const day = nearest(state, month);
     if (!day) continue;
@@ -42,8 +43,16 @@ export function composeAnalemma(
     const span = bounds.xMax - bounds.xMin;
     bounds.xMax += span * 0.55;
   }
+  const frame = plateFrame("analemma");
   return {
-    main: { bounds, items },
+    main: {
+      bounds,
+      items,
+      labels: [
+        cornerLabel(bounds, frame, "analemma", "sw"),
+        cornerLabel(bounds, frame, "solstice", "ne"),
+      ],
+    },
     inset: showParts ? components(state) : undefined,
     insetLabel: "Equation of time",
     caption: stage.caption,

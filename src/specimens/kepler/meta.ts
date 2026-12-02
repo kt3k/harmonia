@@ -116,7 +116,7 @@ export const keplerMeta: SpecimenMeta = {
       controls: ["eccentricity"],
       presets: ["circle", "ellipse"],
       watch: ["areas", "sector", "ellipse"],
-      caption: "Fig. 1. A circle. Equal times, equal angles, and equal areas.",
+      caption: "Fig. 1. Eight sectors of a circle. Equal times, equal areas, equal angles.",
       playback: "orbit",
     },
     {
@@ -136,7 +136,7 @@ export const keplerMeta: SpecimenMeta = {
       controls: ["eccentricity"],
       presets: ["circle", "ellipse", "steep"],
       watch: ["areas", "sector", "ellipse", "visviva"],
-      caption: "Fig. 2. An ellipse. The sectors look unequal and have one area, π a b / 8.",
+      caption: "Fig. 2. On the ellipse the sectors look unequal and have one area.",
       playback: "orbit",
     },
     {
@@ -155,7 +155,7 @@ export const keplerMeta: SpecimenMeta = {
       controls: ["eccentricity"],
       presets: ["ellipse", "steep", "circle"],
       watch: ["areas", "visviva", "angular", "eccentricity"],
-      caption: "Fig. 3. A steep ellipse. Equal areas, a thinner perihelion, the same vis-viva speed.",
+      caption: "Fig. 3. Steeper still. The perihelion wedge is a sliver of the same area.",
       playback: "orbit",
     },
     {
@@ -174,7 +174,7 @@ export const keplerMeta: SpecimenMeta = {
       controls: ["tangential", "forceExponent", "integrator"],
       presets: ["ellipse", "push", "other"],
       watch: ["areas", "angular", "visviva", "energy"],
-      caption: "Fig. 4. Equal areas want a central force. The ellipse and vis-viva want the inverse square.",
+      caption: "Fig. 4. Equal areas need a central force. The ellipse needs the inverse square.",
       playback: "orbit",
     },
   ],

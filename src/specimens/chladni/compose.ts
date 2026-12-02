@@ -1,3 +1,4 @@
+import { cornerLabel, plateFrame } from "../../core/labels.js";
 import { gilt, ink, oxide, prussian } from "../../core/palette.js";
 import type { PlateFigure, SceneItem } from "../../core/scene.js";
 import type { Stage } from "../types.js";
@@ -42,7 +43,7 @@ export function composeChladni(
       [0, 1],
     ],
     stroke: ink,
-    width: 1.9,
+    width: 2.05,
     closed: true,
   });
   const belly: Array<{ x: number; y: number; r: number; fill: string; opacity?: number }> = [];
@@ -56,7 +57,7 @@ export function composeChladni(
         y: j / n,
         r: 0.0035 + Math.min(0.012, Math.abs(u) * 0.006),
         fill: u > 0 ? prussian : oxide,
-        opacity: 0.75,
+        opacity: 0.9,
       });
     }
   }
@@ -71,15 +72,19 @@ export function composeChladni(
         const p = edgePoint(i, j, n, corners, e0);
         const q = edgePoint(i, j, n, corners, e1);
         if (nearRim(p) && nearRim(q)) continue;
-        items.push({ op: "line", x1: p[0], y1: p[1], x2: q[0], y2: q[1], stroke: ink, width: 1.25, opacity: 0.92 });
+        items.push({ op: "line", x1: p[0], y1: p[1], x2: q[0], y2: q[1], stroke: ink, width: 1.4 });
       }
     }
   }
   if (stage.figure?.guides) {
-    items.push({ op: "line", x1: 0, y1: 0, x2: 1, y2: 1, stroke: gilt, width: 1, dash: [4, 4], opacity: 0.8 });
+    items.push({ op: "line", x1: 0, y1: 0, x2: 1, y2: 1, stroke: gilt, width: 1.15, dash: [5, 4] });
   }
+  const bounds = { xMin: -0.08, xMax: 1.08, yMin: -0.08, yMax: 1.08 };
+  const frame = plateFrame("chladni");
+  const labels = [cornerLabel(bounds, frame, "nodes", "sw")];
+  if (stage.figure?.guides) labels.push(cornerLabel(bounds, frame, "mirror", "ne"));
   return {
-    main: { bounds: { xMin: -0.06, xMax: 1.06, yMin: -0.06, yMax: 1.06 }, items },
+    main: { bounds, items, labels },
     caption: stage.caption,
   };
 }

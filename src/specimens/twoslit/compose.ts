@@ -1,3 +1,4 @@
+import { cornerLabel, plateFrame } from "../../core/labels.js";
 import { gilt, ink, mist, oxide, paper, prussian } from "../../core/palette.js";
 import type { PlateFigure, SceneItem } from "../../core/scene.js";
 import type { Stage } from "../types.js";
@@ -11,8 +12,7 @@ export function composeTwoSlit(
 ): PlateFigure {
   const items: SceneItem[] = [];
   const sMax = state.sMax;
-  items.push({ op: "line", x1: -sMax, y1: 0, x2: sMax, y2: 0, stroke: mist, width: 1 });
-  items.push({ op: "line", x1: 0, y1: 0, x2: 0, y2: 1.05, stroke: mist, width: 0.8, dash: [3, 4] });
+  items.push({ op: "line", x1: 0, y1: 0, x2: 0, y2: 1.05, stroke: mist, width: 1.05, dash: [4, 4] });
   const curve: Array<[number, number]> = [];
   const fill: Array<[number, number]> = [[-sMax, 0]];
   for (let i = 0; i < state.s.length; i++) {
@@ -24,9 +24,10 @@ export function composeTwoSlit(
   }
   fill.push([sMax, 0]);
   items.push({ op: "polygon", points: fill, fill: paper });
+  items.push({ op: "line", x1: -sMax, y1: 0, x2: sMax, y2: 0, stroke: mist, width: 1.15 });
   const envLine: Array<[number, number]> = state.s.map((s) => [s, envelopeHeight(s, params)]);
-  items.push({ op: "polyline", points: envLine, stroke: gilt, width: 1.3, dash: [5, 4], opacity: 0.95 });
-  items.push({ op: "polyline", points: curve, stroke: prussian, width: 1.8 });
+  items.push({ op: "polyline", points: envLine, stroke: gilt, width: 1.45, dash: [6, 4] });
+  items.push({ op: "polyline", points: curve, stroke: prussian, width: 2.2 });
   const d = Math.max(1, params.slitSeparation);
   for (let m = -8; m <= 8; m++) {
     if (m === 0) continue;
@@ -59,11 +60,20 @@ export function composeTwoSlit(
       markerY = state.intensity[i] ?? 0;
     }
   }
-  items.push({ op: "line", x1: marker, y1: 0, x2: marker, y2: 1.36, stroke: oxide, width: 1.1, opacity: 0.85 });
+  items.push({ op: "line", x1: marker, y1: 0, x2: marker, y2: 1.36, stroke: oxide, width: 1.35 });
   items.push({ op: "circle", x: marker, y: markerY, r: 0.028, fill: oxide });
+  const bounds = { xMin: -sMax - 0.08, xMax: sMax + 0.08, yMin: -0.18, yMax: 1.52 };
+  const frame = plateFrame("twoslit", stage.figure?.view);
   void stage;
   return {
-    main: { bounds: { xMin: -sMax - 0.08, xMax: sMax + 0.08, yMin: -0.12, yMax: 1.48 }, items },
+    main: {
+      bounds,
+      items,
+      labels: [
+        cornerLabel(bounds, frame, "fringes", "sw"),
+        cornerLabel(bounds, frame, "envelope", "ne"),
+      ],
+    },
     caption: stage.caption,
   };
 }

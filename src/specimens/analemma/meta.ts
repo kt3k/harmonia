@@ -126,7 +126,7 @@ export const analemmaMeta: SpecimenMeta = {
       controls: ["obliquityDeg"],
       presets: ["tilt", "earth"],
       watch: ["declination", "obliquity", "eotMin", "eotMax"],
-      caption: "Fig. 1. A circular orbit. The eight is symmetric, and the solstices stand at ±ε.",
+      caption: "Fig. 1. A circular orbit. The eight stands between the gilt solstice lines.",
       playback: "orbit",
     },
     {
@@ -145,7 +145,7 @@ export const analemmaMeta: SpecimenMeta = {
       controls: ["eccentricity"],
       presets: ["orbit", "earth"],
       watch: ["declination", "ecc", "eotMin", "eotMax"],
-      caption: "Fig. 2. No tilt. Declination stays at 0, and only the orbital clock remains.",
+      caption: "Fig. 2. No tilt. The figure flattens to the equator, and the clock still runs.",
       playback: "orbit",
     },
     {
@@ -165,7 +165,7 @@ export const analemmaMeta: SpecimenMeta = {
       controls: ["obliquityDeg", "eccentricity"],
       presets: ["earth", "tilt", "orbit"],
       watch: ["eotMin", "eotMax", "declination", "ecc", "tilt"],
-      caption: "Fig. 3. The Earth's analemma. The gilt lines are the solstices, at plus and minus the obliquity.",
+      caption: "Fig. 3. Tilt and eccentricity together. This is the Earth's analemma.",
       playback: "orbit",
     },
     {
@@ -184,7 +184,7 @@ export const analemmaMeta: SpecimenMeta = {
       controls: ["orbitModel", "declinationMode", "eccentricity"],
       presets: ["earth", "sketch"],
       watch: ["ecc", "tilt", "eotMin", "eotMax", "declination"],
-      caption: "Fig. 4. The equation of time is the sum of the orbital piece and the tilt.",
+      caption: "Fig. 4. In the small graph, oxide is the orbit, verdant the tilt, and Prussian their sum.",
       figure: { guides: true },
       playback: "orbit",
     },

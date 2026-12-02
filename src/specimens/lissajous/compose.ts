@@ -1,4 +1,5 @@
-import { gilt, ink, mist, oxide, prussian } from "../../core/palette.js";
+import { cornerLabel, plateFrame } from "../../core/labels.js";
+import { gilt, mist, oxide, prussian } from "../../core/palette.js";
 import type { PlateFigure, SceneItem } from "../../core/scene.js";
 import type { Stage } from "../types.js";
 import type { LissajousParams, LissajousState } from "./simulate.js";
@@ -24,20 +25,19 @@ export function composeLissajous(
       [-amp, amp],
     ],
     stroke: gilt,
-    width: 1,
-    opacity: 0.7,
-    dash: [4, 4],
+    width: 1.15,
+    dash: [5, 4],
     closed: true,
   });
   const ghost = state.samples.map((sample) => [sample.x, sample.y] as [number, number]);
-  items.push({ op: "polyline", points: ghost, stroke: mist, width: 1.2, opacity: 0.9 });
+  items.push({ op: "polyline", points: ghost, stroke: mist, width: 1.25 });
   const shown = state.samples.filter((sample) => sample.t <= time + 1e-9);
   if (shown.length > 1) {
     items.push({
       op: "polyline",
       points: shown.map((sample) => [sample.x, sample.y]),
       stroke: prussian,
-      width: 2,
+      width: 2.4,
     });
   }
   const here = shown[shown.length - 1] ?? state.samples[0];
@@ -52,8 +52,17 @@ export function composeLissajous(
     }
   }
   const pad = amp * 1.35;
+  const bounds = { xMin: -pad, xMax: pad, yMin: -pad, yMax: pad };
+  const frame = plateFrame("lissajous");
   return {
-    main: { bounds: { xMin: -pad, xMax: pad, yMin: -pad, yMax: pad }, items },
+    main: {
+      bounds,
+      items,
+      labels: [
+        cornerLabel(bounds, frame, "trace", "sw"),
+        cornerLabel(bounds, frame, "square", "ne"),
+      ],
+    },
     caption: stage.caption,
   };
 }

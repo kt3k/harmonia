@@ -15,6 +15,7 @@
     "build": "tsx src/cli.ts build",
     "check": "tsx src/cli.ts check --json",
     "verify": "tsx src/cli.ts verify --json",
+    "review": "tsx src/cli.ts review",
     "serve": "tsx src/cli.ts serve",
     "harmonia": "tsx src/cli.ts"
   },

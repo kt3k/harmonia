@@ -69,9 +69,21 @@ export type SceneItem =
       opacity?: number;
     };
 
+export type SceneLabel = {
+  text: string;
+  x: number;
+  y: number;
+  /** Font size in CSS pixels. */
+  size: number;
+  fill: string;
+  anchor?: "start" | "middle" | "end";
+};
+
 export type Scene = {
   bounds: Bounds;
   items: SceneItem[];
+  /** Optional reading labels. The figure stays free of prose; these name an axis or a mark. */
+  labels?: SceneLabel[];
 };
 
 export type PlateFigure = {
@@ -169,6 +181,9 @@ export function sceneToSvg(scene: Scene, options: SvgOptions): string {
   for (const item of scene.items) {
     parts.push(itemToSvg(item, sx, sy, fit.scale));
   }
+  for (const label of scene.labels ?? []) {
+    parts.push(labelToSvg(label, sx, sy));
+  }
   parts.push("</svg>");
   return parts.join("");
 }
@@ -239,6 +254,11 @@ function itemToSvg(
   }
 }
 
+function labelToSvg(label: SceneLabel, sx: (x: number) => number, sy: (y: number) => number): string {
+  const anchor = label.anchor ?? "start";
+  return `<text x="${sx(label.x).toFixed(2)}" y="${sy(label.y).toFixed(2)}" font-size="${label.size}" fill="${xmlEscape(label.fill)}" text-anchor="${anchor}" font-family="Palatino, Palatino Linotype, serif">${xmlEscape(label.text)}</text>`;
+}
+
 function arrowHead(x1: number, y1: number, x2: number, y2: number): string {
   const angle = Math.atan2(y2 - y1, x2 - x1);
   const len = 9;
@@ -269,6 +289,24 @@ export function paintScene(
   for (const item of scene.items) {
     paintItem(ctx, item, sx, sy, fit.scale);
   }
+  for (const label of scene.labels ?? []) {
+    paintLabel(ctx, label, sx, sy);
+  }
+}
+
+function paintLabel(
+  ctx: CanvasRenderingContext2D,
+  label: SceneLabel,
+  sx: (x: number) => number,
+  sy: (y: number) => number,
+): void {
+  ctx.save();
+  ctx.fillStyle = label.fill;
+  ctx.font = `${label.size}px Palatino, "Palatino Linotype", serif`;
+  ctx.textAlign = label.anchor === "middle" ? "center" : label.anchor === "end" ? "right" : "left";
+  ctx.textBaseline = "alphabetic";
+  ctx.fillText(label.text, sx(label.x), sy(label.y));
+  ctx.restore();
 }
 
 function paintItem(

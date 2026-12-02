@@ -1,4 +1,4 @@
-import { fail, pass } from "../../core/check.js";
+import { fail, pass } from "../../core/outcome.js";
 import { GOLDEN_ANGLE, GOLDEN_ANGLE_DEG, formatSci } from "../../core/numbers.js";
 import type { CheckDef } from "../types.js";
 import {

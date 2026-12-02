@@ -38,10 +38,11 @@ npx tsx src/cli.ts check phyllotaxis --set angleDeg=90 --json
 npx tsx src/cli.ts check resonance --set integrator=1 --json
 npx tsx src/cli.ts build --out dist
 npx tsx src/cli.ts verify --json
+npx tsx src/cli.ts review
 npx tsx src/cli.ts list
 ```
 
-`check` exits 0 on a pass and 1 when a verification fails. A failing report carries `fixes`, and each entry begins with `Fix:`.
+`check` exits 0 when the law holds and 1 when a verification fails. A failing law carries `fixes`, and each entry begins with `Fix:`. The same report carries `warnings` for craft it can measure. A warning does not fail `check`. It fails `verify` until it is fixed or waived. See [Quality](#quality).
 
 ```json
 {
@@ -58,6 +59,14 @@ npx tsx src/cli.ts list
 ```
 
 `build` admits to the atlas only those specimens whose default parameters pass. Index thumbnails are drawn from the same scene graph as the figure in the browser.
+
+## Quality
+
+A plate can obey the law and still be a poor reading: type below a floor, a label that collides, a control that barely moves the figure, a formula with no plain account. The floors, and the defaults that are banned, are the agent skill [skills/harmonia/SKILL.md](skills/harmonia/SKILL.md). The numbers live in [skills/harmonia/references/spec.md](skills/harmonia/references/spec.md).
+
+`check --json` keeps the law in `ok` and the craft in `qualityOk`, `warnings`, and `waived`. Each warning has a measurement, a threshold, and a `Fix:`. To keep one on purpose, add a `qualityWaivers` entry with a rationale. `--set` does not retune that audit. It asks whether the law still holds.
+
+`review` writes a contact sheet to `dist/review/`: each opening at desktop width, the same opening at 360px, the trial variant, and the index. The procedure is [skills/harmonia/references/review.md](skills/harmonia/references/review.md). The last pass over these plates is [REVIEW.md](REVIEW.md).
 
 ## Development
 

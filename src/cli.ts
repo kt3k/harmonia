@@ -2,8 +2,9 @@ import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
 import esbuild from "esbuild";
-import { formatReport, HARMONIA_VERSION, runAllChecks, runChecks, type BatchReport } from "./core/check.js";
+import { finalizeBatch, formatReport, runAllChecks, runChecks, type BatchReport } from "./core/check.js";
 import { repoRoot } from "./core/paths.js";
+import { writeReview } from "./core/review.js";
 import { buildSite } from "./build/site.js";
 import { getSpecimen, specimens } from "./specimens/registry.js";
 import { verifySite } from "./verify/site.js";
@@ -16,6 +17,7 @@ type Parsed = {
   port: number;
   seed?: number;
   set: Record<string, number>;
+  outSet: boolean;
 };
 
 const help = `Harmonia — an atlas of phenomena
@@ -23,11 +25,15 @@ const help = `Harmonia — an atlas of phenomena
   harmonia check [specimen] --json [--set key=value] [--seed n]
   harmonia build [--out dist]
   harmonia verify [--out dist] --json
+  harmonia review [--out dist/review] [--json]
   harmonia serve [--out dist] [--port 4173]
   harmonia list
 
 The default specimens are phyllotaxis, fourier, and resonance.
-check tests conservation, symmetry, numerical error, and divergence, and attaches a Fix: to each failure.
+check tests conservation, symmetry, numerical error, and divergence.
+A failed law returns a Fix: and exits 1. Quality warnings stay in the report and do not fail the law.
+verify exits 1 when the built pages are unsound or an unwaived quality warning remains.
+review writes desktop, 360px, trial-variant, and index sheets.
 `;
 
 async function main(argv: string[]): Promise<number> {
@@ -61,6 +67,16 @@ async function main(argv: string[]): Promise<number> {
     else process.stderr.write(`${report.problems.join("\n")}\n`);
     return report.ok ? 0 : 1;
   }
+  if (args.command === "review") {
+    const out = args.outSet ? args.out : path.join(repoRoot(), "dist", "review");
+    const written = writeReview(out);
+    if (args.json) process.stdout.write(`${JSON.stringify(written, null, 2)}\n`);
+    else {
+      process.stdout.write(`review sheets ${written.outDir}\n`);
+      process.stdout.write(`  warnings ${written.warnings}\n`);
+    }
+    return written.ok && written.qualityOk ? 0 : 1;
+  }
   if (args.command === "serve") {
     await serve(args.out, args.port);
     return 0;
@@ -87,7 +103,7 @@ function commandCheck(args: Parsed): number {
       return 2;
     }
     const report = runChecks(specimen, { params: args.set, seed: args.seed });
-    const batch: BatchReport = { version: HARMONIA_VERSION, ok: report.ok, results: [report] };
+    const batch: BatchReport = finalizeBatch([report]);
     writeCheck(batch, args.json);
     return report.ok ? 0 : 1;
   } catch (error) {
@@ -104,9 +120,11 @@ function writeCheck(report: BatchReport, json: boolean): void {
   }
   for (const result of report.results) {
     const mark = result.ok ? "pass" : "fail";
-    process.stdout.write(`${result.specimen}  ${mark}  ${result.checks.length} checks\n`);
+    process.stdout.write(`${result.specimen}  ${mark}  ${result.checks.length} checks  ${result.warnings.length} warnings\n`);
     for (const fix of result.fixes) process.stdout.write(`  ${fix}\n`);
+    for (const warning of result.warnings) process.stdout.write(`  ${warning.fix}\n`);
   }
+  for (const warning of report.design.warnings) process.stdout.write(`design  ${warning.fix}\n`);
 }
 
 async function emitCli(): Promise<void> {
@@ -164,16 +182,20 @@ function parseArgs(argv: string[]): Parsed {
   const parsed: Parsed = {
     command: argv[0] ?? "help",
     positionals: [],
-    json: false,
-    out: path.join(repoRoot(), "dist"),
-    port: 4173,
-    set: {},
-  };
+  json: false,
+  out: path.join(repoRoot(), "dist"),
+  outSet: false,
+  port: 4173,
+  set: {},
+};
   for (let i = 1; i < argv.length; i++) {
     const token = argv[i];
     if (token === undefined) continue;
     if (token === "--json") parsed.json = true;
-    else if (token === "--out") parsed.out = path.resolve(argv[++i] ?? parsed.out);
+    else if (token === "--out") {
+      parsed.out = path.resolve(argv[++i] ?? parsed.out);
+      parsed.outSet = true;
+    }
     else if (token === "--port") parsed.port = Number(argv[++i] ?? parsed.port);
     else if (token === "--seed") parsed.seed = Number(argv[++i]);
     else if (token === "--set") {

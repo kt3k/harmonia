@@ -44,6 +44,8 @@ export type WallpaperState = {
   mirrorMismatch: number;
   translationMismatch: number;
   orderError: number;
+  /** Linear size of the flag inside one cell. The group does not depend on it. */
+  motifScale: number;
 };
 
 export function groupSpec(group: number): WallpaperGroupSpec {
@@ -66,8 +68,7 @@ function rotate(x: number, y: number, angle: number): [number, number] {
   return [c * x - s * y, s * x + c * y];
 }
 
-function motif(petal: number): Array<[number, number]> {
-  const scale = 0.26 + 0.2 * petal;
+function motif(scale: number): Array<[number, number]> {
   return [
     [0.42 * scale, 0.12 * scale],
     [1.2 * scale, 0.34 * scale],
@@ -81,7 +82,8 @@ export function simulateWallpaper(params: WallpaperParams, _seed: number): Wallp
   const mirrored = wantsMirrors(spec, params.mirrorMode);
   const cells = Math.max(1, Math.min(3, Math.round(params.cells)));
   const petal = params.petal;
-  const corners0 = motif(petal);
+  const motifScale = 0.1 + 0.62 * petal;
+  const corners0 = motif(motifScale);
   const latticeA: [number, number] = [1, 0];
   const latticeB: [number, number] = spec.hex ? [0.5, Math.sin(Math.PI / 3)] : [0, 1];
   const copies = spec.order * (mirrored ? 2 : 1);
@@ -127,6 +129,7 @@ export function simulateWallpaper(params: WallpaperParams, _seed: number): Wallp
     mirrorMismatch,
     translationMismatch,
     orderError: Math.abs(spec.order * theta - 2 * Math.PI),
+    motifScale,
   };
 }
 

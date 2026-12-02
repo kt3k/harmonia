@@ -96,7 +96,7 @@ export const fourierMeta: SpecimenMeta = {
       controls: ["terms"],
       presets: ["one", "few"],
       watch: ["half"],
-      caption: "Fig. 1. The first term, (4/π) sin x. The dashed line is the square wave.",
+      caption: "Fig. 1. One sine, in Prussian. The dashed oxide line is the square wave it is trying to draw.",
     },
     {
       id: "sum",
@@ -115,7 +115,7 @@ export const fourierMeta: SpecimenMeta = {
       controls: ["terms"],
       presets: ["few", "gibbs"],
       watch: ["half", "terms"],
-      caption: "Fig. 2. A partial sum of the odd orders alone.",
+      caption: "Fig. 2. The partial sum of the odd orders. The oxide dot is the crest.",
       playback: "terms",
     },
     {
@@ -135,7 +135,7 @@ export const fourierMeta: SpecimenMeta = {
       controls: ["terms"],
       presets: ["gibbs", "few"],
       watch: ["overshoot", "gibbs"],
-      caption: "Fig. 3. The overshoot stays near 9% however many terms are added. The gilt dashed line is the limit.",
+      caption: "Fig. 3. The gilt dashes are the Gibbs limit. Adding terms thins the crest and does not lower it.",
       figure: { gibbs: true },
     },
     {
@@ -154,7 +154,7 @@ export const fourierMeta: SpecimenMeta = {
       controls: ["terms", "harmonicMode", "sigma"],
       presets: ["gibbs", "sigma", "evens"],
       watch: ["overshoot", "symmetry", "energy"],
-      caption: "Fig. 4. A σ factor, or the even orders, is a different series from the square wave.",
+      caption: "Fig. 4. A sigma factor, or the even orders, leaves the classical square-wave series.",
       figure: { gibbs: true },
     },
   ],

@@ -116,7 +116,7 @@ export const epicycloidMeta: SpecimenMeta = {
       controls: ["fixedRadius", "rollingRadius"],
       presets: ["cardioid", "nephroid"],
       watch: ["ratio", "cusps", "closure"],
-      caption: "Fig. 1. Equal radii, pen on the rim. One cusp: the cardioid.",
+      caption: "Fig. 1. The pen on the rim draws one cusp: the cardioid. Mist is the fixed circle.",
       playback: "orbit",
     },
     {
@@ -135,7 +135,7 @@ export const epicycloidMeta: SpecimenMeta = {
       controls: ["fixedRadius", "rollingRadius"],
       presets: ["nephroid", "cardioid"],
       watch: ["length", "expected", "cusps", "ratio"],
-      caption: "Fig. 2. The nephroid. Two cusps, and length 8(a + b).",
+      caption: "Fig. 2. The nephroid, two cusps, and length 8(a + b).",
       playback: "orbit",
     },
     {
@@ -154,7 +154,7 @@ export const epicycloidMeta: SpecimenMeta = {
       controls: ["kind", "fixedRadius", "rollingRadius"],
       presets: ["astroid", "deltoid", "nephroid"],
       watch: ["family", "cusps", "length", "expected"],
-      caption: "Fig. 3. Rolling inside. The cusps lie on the fixed circle, one for each unit of an integer ratio.",
+      caption: "Fig. 3. Rolling inside. The cusps lie on the fixed circle.",
       playback: "orbit",
     },
     {
@@ -174,7 +174,7 @@ export const epicycloidMeta: SpecimenMeta = {
       controls: ["penRatio", "rollingRadius"],
       presets: ["nephroid", "loops", "cardioid"],
       watch: ["cusps", "length", "closure", "ratio"],
-      caption: "Fig. 4. Cusps, and the length 8(a + b), belong to a pen on the rim.",
+      caption: "Fig. 4. Off the rim the corners round off, and the length formula no longer applies.",
       playback: "orbit",
     },
   ],

@@ -128,7 +128,7 @@ export const lissajousMeta: SpecimenMeta = {
       controls: ["phaseDeg"],
       presets: ["line", "circle"],
       watch: ["phase", "ratio"],
-      caption: "Fig. 1. Equal frequencies in phase. The motion has collapsed to a line.",
+      caption: "Fig. 1. Equal frequencies, in phase. The trace has collapsed to a diagonal.",
       playback: "orbit",
     },
     {
@@ -148,7 +148,7 @@ export const lissajousMeta: SpecimenMeta = {
       controls: ["phaseDeg"],
       presets: ["line", "circle"],
       watch: ["phase", "symmetry"],
-      caption: "Fig. 2. Equal frequencies at a right angle. The orbit is a circle.",
+      caption: "Fig. 2. The same frequencies at a right angle. The trace is a circle inside the gilt square.",
       playback: "orbit",
     },
     {
@@ -168,7 +168,7 @@ export const lissajousMeta: SpecimenMeta = {
       controls: ["freqX", "freqY", "phaseDeg"],
       presets: ["three-two", "eight", "circle"],
       watch: ["crossings", "closure", "symmetry"],
-      caption: "Fig. 3. The ratio 3 : 2 at a right angle. The curve closes, and it mirrors.",
+      caption: "Fig. 3. The ratio 3 : 2. The trace closes, and it mirrors.",
       playback: "orbit",
     },
     {
@@ -188,7 +188,7 @@ export const lissajousMeta: SpecimenMeta = {
       controls: ["irrational", "phaseDeg"],
       presets: ["three-two", "golden"],
       watch: ["closure", "energy", "symmetry"],
-      caption: "Fig. 4. A rational ratio closes. The golden ratio fills the rectangle and never returns.",
+      caption: "Fig. 4. Whole numbers close. The golden ratio fills the square and does not return.",
       playback: "orbit",
     },
   ],

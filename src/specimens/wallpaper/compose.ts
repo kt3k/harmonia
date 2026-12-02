@@ -1,4 +1,5 @@
-import { gilt, mist, oxide, prussian, verdant } from "../../core/palette.js";
+import { cornerLabel, plateFrame } from "../../core/labels.js";
+import { gilt, ink, mist, oxide, prussian, verdant } from "../../core/palette.js";
 import { boundsFromPoints, type PlateFigure, type SceneItem } from "../../core/scene.js";
 import type { Stage } from "../types.js";
 import type { WallpaperParams, WallpaperState } from "./simulate.js";
@@ -29,8 +30,7 @@ export function composeWallpaper(
             [ox + bx, oy + by],
           ],
           stroke: mist,
-          width: 0.8,
-          opacity: 0.8,
+          width: 1.05,
           closed: true,
         });
       }
@@ -47,9 +47,8 @@ export function composeWallpaper(
           x2: reach * Math.cos(angle),
           y2: reach * Math.sin(angle),
           stroke: gilt,
-          width: 1,
+          width: 1.15,
           dash: [5, 4],
-          opacity: 0.7,
         });
       }
     }
@@ -59,13 +58,23 @@ export function composeWallpaper(
       op: "polygon",
       points: triangle.corners,
       fill: COLORS[triangle.element % COLORS.length] ?? prussian,
-      stroke: mist,
-      width: 0.7,
+    });
+    items.push({
+      op: "polyline",
+      points: triangle.corners,
+      stroke: ink,
+      width: 0.9,
+      opacity: 0.55,
+      closed: true,
     });
   }
   const corners = state.triangles.flatMap((triangle) => triangle.corners.map(([x, y]) => ({ x, y })));
+  const bounds = boundsFromPoints(corners, 0.16);
+  const frame = plateFrame("wallpaper");
+  const labels = [cornerLabel(bounds, frame, "motif", "sw")];
+  if (stage.figure?.guides && state.spec.mirrors) labels.push(cornerLabel(bounds, frame, "mirrors", "ne"));
   return {
-    main: { bounds: boundsFromPoints(corners, 0.12), items },
+    main: { bounds, items, labels },
     caption: stage.caption,
   };
 }

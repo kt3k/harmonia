@@ -121,7 +121,7 @@ export const pendulumMeta: SpecimenMeta = {
       controls: ["thetaDeg"],
       presets: ["small", "swing"],
       watch: ["period", "elliptic", "angle"],
-      caption: "Fig. 1. A small libration. The orbit is nearly an ellipse, and the period is nearly 2π.",
+      caption: "Fig. 1. A small swing. The ink curve is this orbit, and oxide is the separatrix.",
       playback: "orbit",
     },
     {
@@ -141,7 +141,7 @@ export const pendulumMeta: SpecimenMeta = {
       controls: ["thetaDeg"],
       presets: ["small", "swing", "high"],
       watch: ["period", "elliptic", "energy", "drift"],
-      caption: "Fig. 2. Released from 70°. The period has left 2π, and the separatrix is the oxide boundary.",
+      caption: "Fig. 2. A wider release. The period leaves 2π as the orbit nears the separatrix.",
       playback: "orbit",
     },
     {
@@ -161,7 +161,7 @@ export const pendulumMeta: SpecimenMeta = {
       controls: ["omega", "thetaDeg"],
       presets: ["swing", "loop", "high"],
       watch: ["energy", "regime", "drift"],
-      caption: "Fig. 3. The separatrix divides swings from loops. Energy 1 is the saddle at the top.",
+      caption: "Fig. 3. Above the separatrix the mass loops instead of swinging.",
       playback: "orbit",
     },
     {
@@ -180,7 +180,7 @@ export const pendulumMeta: SpecimenMeta = {
       controls: ["forceLaw", "integrator"],
       presets: ["swing", "linear"],
       watch: ["drift", "period", "elliptic"],
-      caption: "Fig. 4. The sine law and velocity Verlet keep the energy. The small-angle stand-in does not.",
+      caption: "Fig. 4. The sine law keeps the energy. The small-angle stand-in does not.",
       playback: "orbit",
     },
   ],

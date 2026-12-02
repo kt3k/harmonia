@@ -113,7 +113,7 @@ export const wallpaperMeta: SpecimenMeta = {
       prompt: "Start from one small flag. What appears when you spin copies of it by 90°, again and again?",
       prose:
         "A wallpaper is a motif, a lattice, and a short list of turns and mirrors. p4m uses the square lattice and a quarter-turn. Four copies of the flag sit around each lattice point, and the same arrangement repeats by sliding one cell across or up. The motif size changes the picture and not the group: 2 cos 90° is 0 either way, and 0 is an integer.",
-      hint: "Count the flags around one corner. There are four, one for each quarter-turn.",
+      hint: "Drag the motif size. The scale on the label moves, and the number of copies does not.",
       law: {
         title: "The square group",
         expression: "p4m = translations, rotation by 90°, and a mirror",
@@ -122,8 +122,8 @@ export const wallpaperMeta: SpecimenMeta = {
       pin: { group: 0, angleErrorDeg: 0, mirrorMode: 0, petal: 0.5 },
       controls: ["petal"],
       presets: ["p4m"],
-      watch: ["group", "twoCos", "copies"],
-      caption: "Fig. 1. The group p4m. A quarter-turn carries each flag onto the next.",
+      watch: ["motif", "copies", "group"],
+      caption: "Fig. 1. One motif, copied by quarter-turns. Four flags meet at each corner.",
     },
     {
       id: "mirrors",
@@ -141,8 +141,8 @@ export const wallpaperMeta: SpecimenMeta = {
       pin: { group: 0, angleErrorDeg: 0, mirrorMode: 0, petal: 0.5 },
       controls: ["mirrorMode", "petal"],
       presets: ["p4m", "bare"],
-      watch: ["mirror", "rotation", "group"],
-      caption: "Fig. 2. p4m with its mirrors. Removing them leaves a different group.",
+      watch: ["mirror", "motif", "group"],
+      caption: "Fig. 2. Gilt dashes are the mirrors of p4m.",
       figure: { guides: true },
     },
     {
@@ -161,7 +161,7 @@ export const wallpaperMeta: SpecimenMeta = {
       controls: ["group", "mirrorMode"],
       presets: ["p6m", "p3", "p4m"],
       watch: ["group", "twoCos", "mirror"],
-      caption: "Fig. 3. p6m turns by 60°. p3 turns by 120° and stays chiral.",
+      caption: "Fig. 3. Six-fold turns, then three. Only these angles tile the plane.",
       figure: { guides: true },
     },
     {
@@ -181,7 +181,7 @@ export const wallpaperMeta: SpecimenMeta = {
       controls: ["angleErrorDeg", "group"],
       presets: ["p4m", "askew", "p6m", "p3"],
       watch: ["twoCos", "rotation", "order"],
-      caption: "Fig. 4. The turn has to close, and 2 cos θ has to be an integer.",
+      caption: "Fig. 4. Nudge the angle and 2 cos θ leaves the integers. The tiling breaks.",
       figure: { guides: true },
     },
   ],

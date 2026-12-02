@@ -11,5 +11,6 @@ export function wallpaperMetrics(state: WallpaperState, _params: WallpaperParams
     { id: "mirror", label: "Mirror mismatch", display: formatSci(state.mirrorMismatch, 2), value: state.mirrorMismatch },
     { id: "order", label: "Order error", display: formatSci(state.orderError, 2), value: state.orderError },
     { id: "copies", label: "Copies", display: String(state.triangles.length), value: state.triangles.length },
+    { id: "motif", label: "Motif scale", display: formatFixed(state.motifScale, 2), value: state.motifScale },
   ];
 }

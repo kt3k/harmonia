@@ -1,5 +1,7 @@
 export { GIBBS_CONSTANT, GOLDEN_ANGLE, GOLDEN_ANGLE_DEG, GOLDEN_RATIO } from "./core/numbers.js";
-export { runAllChecks, runChecks, type BatchReport, type SpecimenReport } from "./core/check.js";
+export { finalizeBatch, runAllChecks, runChecks, type BatchReport, type SpecimenReport } from "./core/check.js";
+export { QUALITY, auditSpecimen, auditStylesheet, type QualityWarning } from "./core/quality.js";
+export { writeReview } from "./core/review.js";
 export { paintScene, sceneToSvg } from "./core/scene.js";
 export { buildSite } from "./build/site.js";
 export { verifySite } from "./verify/site.js";

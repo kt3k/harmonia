@@ -1,12 +1,16 @@
 import fs from "node:fs";
 import path from "node:path";
+import { auditReadingShell, auditSpecimen, auditStylesheet, readAtlasCss, readReadingShell, type QualityWarning } from "../core/quality.js";
 import { specimens } from "../specimens/registry.js";
 
 export type VerifyReport = {
   ok: boolean;
+  qualityOk: boolean;
   outDir: string;
   pages: string[];
   problems: string[];
+  warnings: QualityWarning[];
+  waived: QualityWarning[];
 };
 
 export function verifySite(outDir: string): VerifyReport {
@@ -51,7 +55,36 @@ export function verifySite(outDir: string): VerifyReport {
     if (externalReference(html)) problems.push(`${specimen.id} refers to an external URL.`);
     if (!html.includes(specimen.meta.title)) problems.push(`The bundle for ${specimen.id} has no title.`);
   }
-  return { ok: problems.length === 0, outDir, pages, problems };
+  const warnings: QualityWarning[] = [];
+  const waived: QualityWarning[] = [];
+  for (const specimen of specimens) {
+    const survey = auditSpecimen(specimen);
+    warnings.push(...survey.warnings);
+    waived.push(...survey.waived);
+  }
+  const css = shippedCss(outDir) ?? readAtlasCss();
+  warnings.push(...auditStylesheet(css));
+  warnings.push(...auditReadingShell(readReadingShell()));
+  for (const warning of warnings) {
+    problems.push(`Quality ${warning.id} at ${warning.scope}: ${warning.detail} ${warning.fix}`);
+  }
+  return {
+    ok: problems.length === 0,
+    qualityOk: warnings.length === 0,
+    outDir,
+    pages,
+    problems,
+    warnings,
+    waived,
+  };
+}
+
+function shippedCss(outDir: string): string | null {
+  const indexPath = path.join(outDir, "index.html");
+  if (!fs.existsSync(indexPath)) return null;
+  const html = fs.readFileSync(indexPath, "utf8");
+  const match = /<style>([\s\S]*?)<\/style>/.exec(html);
+  return match?.[1] ?? null;
 }
 
 function externalReference(html: string): boolean {

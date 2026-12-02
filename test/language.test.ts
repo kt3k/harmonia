@@ -7,7 +7,7 @@ const japanese = /[\u3040-\u30ff\u3400-\u9fff\u3000-\u303f\uff00-\uffef]/;
 
 test("source and docs contain no Japanese text", () => {
   const hits: string[] = [];
-  for (const root of ["src", "test", "docs", "README.md", "package.json", ".github"]) {
+  for (const root of ["src", "test", "docs", "skills", "README.md", "REVIEW.md", "package.json", ".github"]) {
     walk(root, hits);
   }
   assert.deepEqual(hits, [], hits.join("\n"));

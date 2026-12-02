@@ -82,10 +82,12 @@ Standard output has the following shape. Omit the specimen and the three are ret
 {
   "version": "0.1.0",
   "ok": true,
+  "qualityOk": true,
   "results": [
     {
       "specimen": "phyllotaxis",
       "ok": true,
+      "qualityOk": true,
       "seed": 1,
       "params": { "angleDeg": 137.507764, "count": 420 },
       "elapsedMs": 0,
@@ -99,9 +101,12 @@ Standard output has the following shape. Omit the specimen and the three are ret
           "detail": "…"
         }
       ],
-      "fixes": []
+      "fixes": [],
+      "warnings": [],
+      "waived": []
     }
-  ]
+  ],
+  "design": { "warnings": [] }
 }
 ```
 
@@ -115,11 +120,21 @@ Standard output has the following shape. Omit the specimen and the three are ret
 | `divergence` | A non-finite value, a collision, a sum that leaves the plate |
 | `identity` | Whether the implementation is the formula the recipe claims |
 
-A failed entry carries `fix`, and the string begins with `Fix:`. The top-level `fixes` is that list. The process returns 0 on a pass, 1 when a check fails, and 2 when the arguments are wrong.
+A failed entry carries `fix`, and the string begins with `Fix:`. The top-level `fixes` is that list. The process returns 0 when the law holds, 1 when a check fails, and 2 when the arguments are wrong. `qualityOk` is a separate verdict. It is false while a craft warning is open. Those warnings do not enter `fixes`, and they do not by themselves exit 1.
 
 Checks run against the default parameters. `--set` asks whether the law still holds at that value. If it does not, the `Fix:` tells you how to return to the default formula. The tests hold both a pass on the sound case and a failure when a parameter is broken.
 
-`build` runs the same checks, and writes no HTML for a specimen that fails. The colophon of a plate that passes lists the ids of the checks that passed.
+`build` runs the same law checks, and writes no HTML for a specimen that fails one. A quality warning does not keep a plate out of the build. `verify` does fail while a warning is open, so a built atlas is not finished until the craft is clean or waived. The colophon of a plate that passes lists the ids of the law checks that passed.
+
+## Quality warnings
+
+The agent skill is [skills/harmonia/SKILL.md](../skills/harmonia/SKILL.md). The floors are [skills/harmonia/references/spec.md](../skills/harmonia/references/spec.md). They are the same constants as `QUALITY` in `src/core/quality.ts`.
+
+A warning is not a sixth `kind`. The five kinds above remain the law. A warning measures something a reader can fail even when the law holds: type under its floor, contrast under 4.5:1 for text or 3:1 for a mark or 1.7:1 for a guide, labels that overlap or leave the margin, a scene that is sparse or packed, a hero under 0.40 of the frame, a control whose sweep moves less than 0.02, an opening without a plain account of its formula, a unit that never appears on the label.
+
+Each warning carries `measured`, `threshold`, `unit`, `scope`, and `fix`. To keep one, set `qualityWaivers` on the specimen with a rationale of at least 24 characters. A short note does not waive. `--set` does not retune the audit. The audit describes the published openings and the default parameters.
+
+`harmonia review` writes desktop, 360px, trial-variant, and index sheets. The procedure is [skills/harmonia/references/review.md](../skills/harmonia/references/review.md). The note from the last pass is [REVIEW.md](../REVIEW.md). Do not score a plate out of 10.
 
 ## Understanding, one opening at a time
 
@@ -140,7 +155,10 @@ The atlas is set in a paper ground, a double rule, a plate number, a Latin name,
 
 ```text
 src/cli.ts                 commands
+src/core/outcome.ts        pass and fail, safe to import from a plate
 src/core/check.ts          the report, and the Fix contract
+src/core/quality.ts        craft warnings, floors, waivers
+src/core/review.ts         desktop, 360px, trial, and index sheets
 src/core/scene.ts          scene graph, SVG, canvas
 src/core/integrate.ts      Verlet and Euler for a central force, and the Keplerian solution
 src/html/mount.ts          the shell of the guided reading
@@ -210,11 +228,12 @@ On the resonance side, two circular orbits are placed analytically. For n₁ : n
 
 ```text
 harmonia check --json
+harmonia review
 harmonia build --out dist
 harmonia verify --json
 ```
 
-`verify` checks that each HTML page loads no external script, stylesheet, or URL, that the colophon has `ok: true`, and that the index links to the specimens and carries SVG drawn from the simulation. Looking at the plates is done by opening the built `dist/index.html` in a browser. `serve` only delivers static files.
+`verify` checks that each HTML page loads no external script, stylesheet, or URL, that the colophon has `ok: true`, that the index links to the specimens and carries SVG drawn from the simulation, and that no unwaived quality warning remains. Looking at the plates is done by opening the built `dist/index.html`, and by opening `dist/review/index.html` after `review`. `serve` only delivers static files.
 
 ## Adding a specimen
 
@@ -222,9 +241,9 @@ harmonia verify --json
 2. `simulate` must return the same JSON for the same arguments. Do not use `Math.random` or `Date.now`.
 3. Write both a default that passes and a broken parameter that fails. Begin the failure’s `fix` with `Fix:`, and include the formula and the parameter name.
 4. Register it in `src/specimens/registry.ts` and in the export names of `src/build/site.ts`.
-5. `npm test` and `npm run build` must pass. `build` stops when a check fails.
+5. `npm test` and `npm run build` must pass. `build` stops when a law check fails. `verify` also stops when a quality warning is open. Waive a warning only with a rationale, in `qualityWaivers`.
 
-Change the drawing by changing only `compose`. The checks look at the state, so color and margin do not fail them. Change a law by changing `simulate` and `checks` together.
+Change the drawing by changing only `compose`. The law checks look at the state, so a color does not fail them. The quality audit does look at color, type, labels, and whether a control moves the figure. Change a law by changing `simulate` and `checks` together.
 
 ## Not yet
 
